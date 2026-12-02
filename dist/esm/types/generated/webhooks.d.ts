@@ -1,4 +1,4 @@
-export type WebhookEvent = PaymentCreatedEvent | PaymentCheckoutEvent | PaymentRetryEvent | PaymentCardCapturedEvent | PaymentCardDeclinedEvent | PaymentCard3DSCanceledEvent | PaymentSettledEvent | PaymentRefundInitiatedEvent | PaymentRefundSettledEvent | PaymentRefundFailedEvent;
+export type WebhookEvent = PaymentCreatedEvent | PaymentCheckoutEvent | PaymentRetryEvent | PaymentCardCapturedEvent | PaymentCardDeclinedEvent | PaymentCard3DSCanceledEvent | PaymentSettledEvent | PaymentRefundInitiatedEvent | PaymentRefundSettledEvent | PaymentRefundFailedEvent | PaymentDisputeChargebackCreatedEvent | PaymentDisputeInquiryCreatedEvent | PaymentDisputeResponseDueChangedEvent | PaymentDisputeInquiryEvidenceSubmittedEvent | PaymentDisputeInquiryClosedEvent | PaymentDisputeInquiryEscalatedEvent | PaymentDisputeChargebackEvidenceSubmittedEvent | PaymentDisputeChargebackAcceptedEvent | PaymentDisputeChargebackLostEvent | PaymentDisputeChargebackWonEvent | PaymentDisputeChargebackRefundedEvent;
 export interface PaymentCreatedEvent {
     id: string;
     type: "payment.created";
@@ -20,6 +20,9 @@ export interface PaymentCreatedEvent {
         };
         event: {
             occurredAt: string;
+            ledgerEntry: {
+                id: string;
+            } | null;
         };
     };
 }
@@ -47,6 +50,9 @@ export interface PaymentCheckoutEvent {
             attempt: {
                 id: string;
             };
+            ledgerEntry: {
+                id: string;
+            } | null;
         };
     };
 }
@@ -74,6 +80,9 @@ export interface PaymentRetryEvent {
             attempt: {
                 id: string;
             };
+            ledgerEntry: {
+                id: string;
+            } | null;
         };
     };
 }
@@ -101,9 +110,6 @@ export interface PaymentCardCapturedEvent {
             attempt: {
                 id: string;
             };
-            ledgerEntry: {
-                id: string;
-            } | null;
         };
     };
 }
@@ -131,6 +137,9 @@ export interface PaymentCardDeclinedEvent {
             attempt: {
                 id: string;
             };
+            ledgerEntry: {
+                id: string;
+            } | null;
         };
     };
 }
@@ -158,6 +167,9 @@ export interface PaymentCard3DSCanceledEvent {
             attempt: {
                 id: string;
             };
+            ledgerEntry: {
+                id: string;
+            } | null;
         };
     };
 }
@@ -271,6 +283,318 @@ export interface PaymentRefundFailedEvent {
             refund: {
                 id: string;
                 ik: string;
+            };
+            ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackCreatedEvent {
+    id: string;
+    type: "payment.dispute_chargeback_created";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+            ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeInquiryCreatedEvent {
+    id: string;
+    type: "payment.dispute_inquiry_created";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeResponseDueChangedEvent {
+    id: string;
+    type: "payment.dispute_response_due_changed";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeInquiryEvidenceSubmittedEvent {
+    id: string;
+    type: "payment.dispute_inquiry_evidence_submitted";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeInquiryClosedEvent {
+    id: string;
+    type: "payment.dispute_inquiry_closed";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeInquiryEscalatedEvent {
+    id: string;
+    type: "payment.dispute_inquiry_escalated";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+            ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackEvidenceSubmittedEvent {
+    id: string;
+    type: "payment.dispute_chargeback_evidence_submitted";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+            ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackAcceptedEvent {
+    id: string;
+    type: "payment.dispute_chargeback_accepted";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackLostEvent {
+    id: string;
+    type: "payment.dispute_chargeback_lost";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackWonEvent {
+    id: string;
+    type: "payment.dispute_chargeback_won";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
+            };
+            ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentDisputeChargebackRefundedEvent {
+    id: string;
+    type: "payment.dispute_chargeback_refunded";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            dispute: {
+                id: string;
             };
             ledgerEntry: {
                 id: string;
