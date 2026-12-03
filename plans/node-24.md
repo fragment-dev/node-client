@@ -75,7 +75,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
    - [x] Move `setup-node` to v6.5.0, `cache` to v6.1.0 and `checkout` to v7.0.1. All three run on node24. The first two match workspaces #15704.
    - [x] Move `nick-fields/retry` to v4.0.0 and `peter-evans/create-pull-request` to v8.1.3, the releases workspaces pins. Both run on node24. Fix the `# vr` comment on `create-pull-request` in `updateSDKQueries.yml`.
    - [x] Pin every action by SHA with a version comment. `tests.yml` uses unpinned `checkout@v4`, `cache@v4`, `setup-node@v4` and `nick-fields/retry@v2`.
-   - [ ] Run `updateSDKQueries.yml` and `release.yml` by `workflow_dispatch` on the branch before merge, since pull requests do not trigger them. Close the PRs they open.
+   - [x] Run `updateSDKQueries.yml` and `release.yml` by `workflow_dispatch` on the branch before merge, since pull requests do not trigger them. `release.yml` passed and opened #123, now closed. `updateSDKQueries.yml` passed and opened #124, which replaces the bot's #115.
 5. Gen scripts
    - [ ] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
    - [ ] Remove `ts-node` if nothing else uses it.
