@@ -9,13 +9,14 @@ node-client is a published SDK. Node 24 changes only the runtime that builds, te
 - Developer machines and every GitHub Actions workflow run Node 24.22.3 with Yarn 4.10.3.
 - CI proves the published package loads on Node 18, 20, 22 and 24.
 - The first release built on Node 24 publishes output identical to a Node 20 build.
+- Every vendor GitHub Action runs on GitHub's Node 24 action runtime, pinned by SHA.
+- The gen scripts run without Node's `--experimental-loader` warning.
 
 ## Non-goals
 
 - Raising the published `engines` floor. `package.json` keeps `"node": ">=18.0.0"`. Raising it breaks consumers and needs a major release.
 - Changing the emitted target. `tsconfig.base.json` keeps extending `@tsconfig/node18`.
 - `graphql-request` 7 and Vitest 5. See Follow-ups.
-- Major-version updates to vendor GitHub Actions.
 
 ## Ground rules
 
@@ -27,17 +28,19 @@ node-client is a published SDK. Node 24 changes only the runtime that builds, te
 
 Each row is one place that chooses a Node version. The `dev` column is what `dev` runs today.
 
-| Surface                | Set in                                                   | `dev`      | Target              | Change  |
-| ---------------------- | -------------------------------------------------------- | ---------- | ------------------- | ------- |
-| Developer machines     | `.nvmrc`                                                 | none       | 24.22.3             | #117    |
-| Yarn                   | `packageManager` in `package.json`                       | 4.9.2      | 4.10.3              | #117    |
-| Tests workflow         | `setup-node` in `.github/workflows/tests.yml`            | 20.x       | `.nvmrc`            | #117    |
-| Release workflow       | `setup-node` in `.github/workflows/release.yml`          | 20.x       | `.nvmrc`            | #117    |
-| Publish workflow       | `setup-node` in `.github/workflows/publish.yml`          | 20.x       | `.nvmrc`            | #117    |
-| Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x       | `.nvmrc`            | #117    |
-| Published `engines`    | `package.json`                                           | `>=18.0.0` | `>=18.0.0`          | None    |
-| Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18    | Node 18             | None    |
-| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none       | Node 18, 20, 22, 24 | Stage 2 |
+| Surface                | Set in                                                   | `dev`                  | Target              | Change  |
+| ---------------------- | -------------------------------------------------------- | ---------------------- | ------------------- | ------- |
+| Developer machines     | `.nvmrc`                                                 | none                   | 24.22.3             | #117    |
+| Yarn                   | `packageManager` in `package.json`                       | 4.9.2                  | 4.10.3              | #117    |
+| Tests workflow         | `setup-node` in `.github/workflows/tests.yml`            | 20.x                   | `.nvmrc`            | #117    |
+| Release workflow       | `setup-node` in `.github/workflows/release.yml`          | 20.x                   | `.nvmrc`            | #117    |
+| Publish workflow       | `setup-node` in `.github/workflows/publish.yml`          | 20.x                   | `.nvmrc`            | #117    |
+| Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x                   | `.nvmrc`            | #117    |
+| Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None    |
+| Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None    |
+| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | Stage 2 |
+| Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | Stage 4 |
+| Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | Stage 5 |
 
 ## Constraints
 
@@ -51,7 +54,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 
 - Vitest 4.1.11 declares `^20.0.0 || ^22.0.0 || >=24.0.0`. It runs on Node 18.18.0 with the same 124 passes, but Node 18 is outside its support range. The Node 18 cell therefore checks package loading only.
 - Vitest 5 requires Node 22. Moving to it would drop the Node 20 test cell.
-- `graphql-request` 6 pulls `cross-fetch` and `node-fetch` 2. On Node 24 consumers see DEP0040 (`punycode`) and DEP0169 (`url.parse()`).
+- `graphql-request` 6 pulls `cross-fetch` and `node-fetch` 2. In workspaces they printed DEP0040 (`punycode`) and DEP0169 (`url.parse()`) on Node 24. In this repo, loading the client and sending a request on Node 24.22.3 printed neither. A consumer's install tree may still print them.
 - `graphql-request` 7 is ESM only. The CJS build does not bundle it. CJS consumers on Node 18, or on Node 20 before 20.19 and Node 22 before 22.12, lack `require(esm)` and would break.
 
 ## Stages
@@ -67,6 +70,16 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 3. Release
    - [ ] Confirm the first release PR from `release.yml` builds on Node 24 with no unexpected `dist` diff.
    - [ ] Confirm `publish.yml` publishes from Node 24, and the published tarball installs and loads on Node 18.
+4. Vendor actions
+   - [ ] Replace the archived `tibdex/github-app-token` v1 with `actions/create-github-app-token` v3.4.0 in `publish.yml`, `release.yml` and `updateSDKQueries.yml`. Its inputs are `app-id` and `private-key`.
+   - [ ] Move `setup-node` to v6, `cache` to v6 and `checkout` to the release that runs on node24, as workspaces #15704 did.
+   - [ ] Check `nick-fields/retry` and `peter-evans/create-pull-request` for node24 releases. Fix the `# vr` comment on `create-pull-request` in `updateSDKQueries.yml`.
+   - [ ] Pin every action by SHA with a version comment. `tests.yml` uses unpinned `checkout@v4`, `cache@v4`, `setup-node@v4` and `nick-fields/retry@v2`.
+   - [ ] Run `updateSDKQueries.yml` and `release.yml` by `workflow_dispatch` on the branch before merge, since pull requests do not trigger them. Close the PRs they open.
+5. Gen scripts
+   - [ ] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
+   - [ ] Remove `ts-node` if nothing else uses it.
+   - [ ] Show that `generated/` and `dist` match the `ts-node` output from the same commit.
 
 ## Validation on 2026-12-03
 
@@ -86,7 +99,5 @@ The 13 integration tests need `CLIENT_ID`, `CLIENT_SECRET`, `SCOPE`, `AUTH_URL` 
 
 ## Follow-ups
 
-- Move to `graphql-request` 7 once the CJS build bundles it or the published floor reaches Node 20.19. Pin `@graphql-codegen/typescript-graphql-request` at 6.3.0, the newest that runs on `@graphql-codegen/cli` 5. Add the DOM library to `tsconfig` where code relied on `cross-fetch` types (workspaces #15705).
-- Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`. This removes the loader warning.
-- Update vendor actions as workspaces #15704 did: `setup-node` v6, `cache` v6, pinned by SHA. Replace the archived `tibdex/github-app-token` with `actions/create-github-app-token` v3.4.0 (inputs `app-id`, `private-key`). `tests.yml` also uses unpinned `checkout@v4`, `cache@v4` and `nick-fields/retry@v2`.
+- Optionally move to `graphql-request` 7, which Node 24 does not require. It removes `cross-fetch` and `node-fetch` 2 from consumers' installs. Do it once the CJS build bundles it or the published floor reaches Node 20.19. Pin `@graphql-codegen/typescript-graphql-request` at 6.3.0, the newest that runs on `@graphql-codegen/cli` 5. Add the DOM library to `tsconfig` where code relied on `cross-fetch` types (workspaces #15705).
 - Fix `yarn lint` for the flat config.
