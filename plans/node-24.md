@@ -38,7 +38,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 | Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x                   | `.nvmrc`            | #117    |
 | Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None    |
 | Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None    |
-| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #PR2    |
+| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #118    |
 | Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | Stage 4 |
 | Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | Stage 5 |
 
