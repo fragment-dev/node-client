@@ -27,17 +27,17 @@ node-client is a published SDK. Node 24 changes only the runtime that builds, te
 
 Each row is one place that chooses a Node version. The `dev` column is what `dev` runs today.
 
-| Surface                  | Set in                                                | `dev`              | Target                     | Change  |
-| ------------------------ | ----------------------------------------------------- | ------------------ | -------------------------- | ------- |
-| Developer machines       | `.nvmrc`                                              | none | 24.22.3                    | Stage 1 |
-| Yarn                     | `packageManager` in `package.json`                    | 4.9.2              | 4.10.3                     | Stage 1 |
-| Tests workflow           | `setup-node` in `.github/workflows/tests.yml`         | 20.x               | `.nvmrc`                   | Stage 1 |
-| Release workflow         | `setup-node` in `.github/workflows/release.yml`       | 20.x               | `.nvmrc`                   | Stage 1 |
-| Publish workflow         | `setup-node` in `.github/workflows/publish.yml`       | 20.x               | `.nvmrc`                   | Stage 1 |
-| Update SDK queries       | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x            | `.nvmrc`                   | Stage 1 |
-| Published `engines`      | `package.json`                                        | `>=18.0.0`         | `>=18.0.0`                 | None    |
-| Emitted target           | `@tsconfig/node18` in `tsconfig.base.json`            | Node 18            | Node 18                    | None    |
-| Consumer compatibility   | CI matrix in `.github/workflows/tests.yml`            | none               | Node 18, 20, 22, 24        | Stage 2 |
+| Surface                | Set in                                                   | `dev`      | Target              | Change  |
+| ---------------------- | -------------------------------------------------------- | ---------- | ------------------- | ------- |
+| Developer machines     | `.nvmrc`                                                 | none       | 24.22.3             | #117    |
+| Yarn                   | `packageManager` in `package.json`                       | 4.9.2      | 4.10.3              | #117    |
+| Tests workflow         | `setup-node` in `.github/workflows/tests.yml`            | 20.x       | `.nvmrc`            | #117    |
+| Release workflow       | `setup-node` in `.github/workflows/release.yml`          | 20.x       | `.nvmrc`            | #117    |
+| Publish workflow       | `setup-node` in `.github/workflows/publish.yml`          | 20.x       | `.nvmrc`            | #117    |
+| Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x       | `.nvmrc`            | #117    |
+| Published `engines`    | `package.json`                                           | `>=18.0.0` | `>=18.0.0`          | None    |
+| Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18    | Node 18             | None    |
+| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none       | Node 18, 20, 22, 24 | Stage 2 |
 
 ## Constraints
 
@@ -72,13 +72,13 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 
 Run locally on `dev` at `a5ba539`.
 
-| Check                                  | 18.18.0 | 20.19.3 | 22.22.0 | 24.22.3 |
-| -------------------------------------- | ------- | ------- | ------- | ------- |
-| `require` of `dist/cjs/src/index.js`   | pass    | pass    | pass    | pass    |
-| `import` of `dist/esm/src/index.mjs`   | pass    | pass    | pass    | pass    |
-| Unit tests (124)                       | pass    | pass    | pass    | pass    |
-| Typecheck                              |         |         |         | pass    |
-| Codegen bin `--help`                   |         |         |         | pass    |
+| Check                                | 18.18.0 | 20.19.3 | 22.22.0 | 24.22.3 |
+| ------------------------------------ | ------- | ------- | ------- | ------- |
+| `require` of `dist/cjs/src/index.js` | pass    | pass    | pass    | pass    |
+| `import` of `dist/esm/src/index.mjs` | pass    | pass    | pass    | pass    |
+| Unit tests (124)                     | pass    | pass    | pass    | pass    |
+| Typecheck                            |         |         |         | pass    |
+| Codegen bin `--help`                 |         |         |         | pass    |
 
 The 13 integration tests need `CLIENT_ID`, `CLIENT_SECRET`, `SCOPE`, `AUTH_URL` and `API_URL`. They ran in no local cell.
 
