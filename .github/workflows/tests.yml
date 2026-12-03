@@ -4,6 +4,43 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
 
 jobs:
+  # The published package supports Node 18 and newer, but development and CI
+  # run only the .nvmrc version. This job loads the committed dist on every
+  # supported major. Vitest 4 requires Node 20, so Node 18 skips unit tests.
+  compatibility:
+    name: compatibility (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: Load the CommonJS entry
+        run: node -e "require('./dist/cjs/src/index.js')"
+
+      - name: Load the ES module entry
+        run: node --input-type=module -e "await import('./dist/esm/src/index.mjs')"
+
+      - name: Run the codegen bin
+        run: node dist/esm/src/bin.js --help
+
+      - name: Run unit tests
+        if: matrix.node != 18
+        run: yarn test:unit
+
   integration-tests:
     runs-on: ubuntu-latest
 

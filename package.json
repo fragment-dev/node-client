@@ -5,6 +5,7 @@
     "postinstall": "chmod 644 dist/esm/src/bin.js",
     "test": "vitest",
     "test:ci": "vitest run",
+    "test:unit": "vitest run --exclude tests/basic-test.test.ts --exclude tests/generated-sdk.test.ts",
     "gen-clients": "rm -rf ./generated/* && yarn node --loader=ts-node/esm src/codegen.ts && yarn gen-webhooks",
     "gen-webhooks": "yarn node --loader=ts-node/esm src/webhookCodegen.ts",
     "build": "yarn gen-clients && yarn gen-version && rm -rf ./dist && yarn build:cjs && yarn build:esm",

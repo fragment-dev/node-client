@@ -38,7 +38,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 | Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x                   | `.nvmrc`            | #117    |
 | Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None    |
 | Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None    |
-| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | Stage 2 |
+| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #PR2    |
 | Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | Stage 4 |
 | Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | Stage 5 |
 
@@ -65,8 +65,8 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
    - [x] Point `setup-node` in all 4 workflows at `node-version-file: .nvmrc`. Rename the steps from "Use Node.js 20.x".
    - [x] Show identical Node 20 and Node 24 `dist` output in the PR description.
 2. Consumer compatibility
-   - [ ] Add a matrix job to `tests.yml`. It installs with Node 24, builds once, then loads the CJS entry, the ESM entry and the codegen bin on Node 18, 20, 22 and 24.
-   - [ ] Run unit tests on Node 20, 22 and 24. Integration tests keep running once, on `.nvmrc`.
+   - [x] Add a matrix job to `tests.yml`. On Node 18, 20, 22 and 24 it installs, then loads the committed CJS entry, ESM entry and codegen bin. The integration job already fails when committed `dist` differs from a fresh build.
+   - [x] Run unit tests on Node 20, 22 and 24. Integration tests keep running once, on `.nvmrc`.
 3. Release
    - [ ] Confirm the first release PR from `release.yml` builds on Node 24 with no unexpected `dist` diff.
    - [ ] Confirm `publish.yml` publishes from Node 24, and the published tarball installs and loads on Node 18.
