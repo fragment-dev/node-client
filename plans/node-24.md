@@ -80,6 +80,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
    - [ ] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
    - [ ] Remove `ts-node` if nothing else uses it.
    - [ ] Show that `generated/` and `dist` match the `ts-node` output from the same commit.
+   - [ ] Delete `plans/node-24.md`. Stages 1 to 4 must be checked off first, including Stage 3's release checks. If Stage 3 is still open, delete the plan in a separate PR after it closes.
 
 ## Validation on 2026-12-03
 
