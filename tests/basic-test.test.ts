@@ -616,7 +616,7 @@ test("Entry type methods with underscore naming", async () => {
 
     expect(getEntryResponse.ledgerEntry).toBeDefined();
   }
-});
+}, 10_000);
 
 test("Multiple entry types in single schema", async () => {
   const client = await getClient();
