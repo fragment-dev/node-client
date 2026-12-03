@@ -39,7 +39,7 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
 | Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None    |
 | Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None    |
 | Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #118    |
-| Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | Stage 4 |
+| Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | #119    |
 | Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | Stage 5 |
 
 ## Constraints
@@ -71,10 +71,10 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
    - [ ] Confirm the first release PR from `release.yml` builds on Node 24 with no unexpected `dist` diff.
    - [ ] Confirm `publish.yml` publishes from Node 24, and the published tarball installs and loads on Node 18.
 4. Vendor actions
-   - [ ] Replace the archived `tibdex/github-app-token` v1 with `actions/create-github-app-token` v3.4.0 in `publish.yml`, `release.yml` and `updateSDKQueries.yml`. Its inputs are `app-id` and `private-key`.
-   - [ ] Move `setup-node` to v6, `cache` to v6 and `checkout` to the release that runs on node24, as workspaces #15704 did.
-   - [ ] Check `nick-fields/retry` and `peter-evans/create-pull-request` for node24 releases. Fix the `# vr` comment on `create-pull-request` in `updateSDKQueries.yml`.
-   - [ ] Pin every action by SHA with a version comment. `tests.yml` uses unpinned `checkout@v4`, `cache@v4`, `setup-node@v4` and `nick-fields/retry@v2`.
+   - [x] Replace the archived `tibdex/github-app-token` v1 with `actions/create-github-app-token` v3.4.0 in `publish.yml`, `release.yml` and `updateSDKQueries.yml`. Its inputs are `app-id` and `private-key`. `updateSDKQueries.yml` lists `node-client` and `graphql-queries` in `repositories`, because the new action scopes the token to the current repository by default.
+   - [x] Move `setup-node` to v6.5.0, `cache` to v6.1.0 and `checkout` to v7.0.1. All three run on node24. The first two match workspaces #15704.
+   - [x] Move `nick-fields/retry` to v4.0.0 and `peter-evans/create-pull-request` to v8.1.3, the releases workspaces pins. Both run on node24. Fix the `# vr` comment on `create-pull-request` in `updateSDKQueries.yml`.
+   - [x] Pin every action by SHA with a version comment. `tests.yml` uses unpinned `checkout@v4`, `cache@v4`, `setup-node@v4` and `nick-fields/retry@v2`.
    - [ ] Run `updateSDKQueries.yml` and `release.yml` by `workflow_dispatch` on the branch before merge, since pull requests do not trigger them. Close the PRs they open.
 5. Gen scripts
    - [ ] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
