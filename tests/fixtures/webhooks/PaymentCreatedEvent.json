@@ -7,6 +7,9 @@
     "payment": { "id": "public-payment-one", "ik": "invoice-one" },
     "ledger": { "id": "public-ledger-one", "ik": "customer-ledger-one" },
     "schema": { "key": "payments" },
-    "event": { "occurredAt": "2026-10-28T11:59:00.000Z" }
+    "event": {
+      "occurredAt": "2026-10-28T11:59:00.000Z",
+      "ledgerEntry": { "id": "public-entry-one" }
+    }
   }
 }
