@@ -28,19 +28,19 @@ node-client is a published SDK. Node 24 changes only the runtime that builds, te
 
 Each row is one place that chooses a Node version. The `dev` column is what `dev` runs today.
 
-| Surface                | Set in                                                   | `dev`                  | Target              | Change  |
-| ---------------------- | -------------------------------------------------------- | ---------------------- | ------------------- | ------- |
-| Developer machines     | `.nvmrc`                                                 | none                   | 24.22.3             | #117    |
-| Yarn                   | `packageManager` in `package.json`                       | 4.9.2                  | 4.10.3              | #117    |
-| Tests workflow         | `setup-node` in `.github/workflows/tests.yml`            | 20.x                   | `.nvmrc`            | #117    |
-| Release workflow       | `setup-node` in `.github/workflows/release.yml`          | 20.x                   | `.nvmrc`            | #117    |
-| Publish workflow       | `setup-node` in `.github/workflows/publish.yml`          | 20.x                   | `.nvmrc`            | #117    |
-| Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x                   | `.nvmrc`            | #117    |
-| Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None    |
-| Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None    |
-| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #118    |
-| Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | #119    |
-| Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | Stage 5 |
+| Surface                | Set in                                                   | `dev`                  | Target              | Change |
+| ---------------------- | -------------------------------------------------------- | ---------------------- | ------------------- | ------ |
+| Developer machines     | `.nvmrc`                                                 | none                   | 24.22.3             | #117   |
+| Yarn                   | `packageManager` in `package.json`                       | 4.9.2                  | 4.10.3              | #117   |
+| Tests workflow         | `setup-node` in `.github/workflows/tests.yml`            | 20.x                   | `.nvmrc`            | #117   |
+| Release workflow       | `setup-node` in `.github/workflows/release.yml`          | 20.x                   | `.nvmrc`            | #117   |
+| Publish workflow       | `setup-node` in `.github/workflows/publish.yml`          | 20.x                   | `.nvmrc`            | #117   |
+| Update SDK queries     | `setup-node` in `.github/workflows/updateSDKQueries.yml` | 20.x                   | `.nvmrc`            | #117   |
+| Published `engines`    | `package.json`                                           | `>=18.0.0`             | `>=18.0.0`          | None   |
+| Emitted target         | `@tsconfig/node18` in `tsconfig.base.json`               | Node 18                | Node 18             | None   |
+| Consumer compatibility | CI matrix in `.github/workflows/tests.yml`               | none                   | Node 18, 20, 22, 24 | #118   |
+| Vendor actions         | `uses:` in all 4 workflows                               | node20                 | node24              | #119   |
+| Gen scripts            | `scripts` in `package.json`                              | `--loader ts-node/esm` | `tsx`               | #120   |
 
 ## Constraints
 
@@ -77,9 +77,9 @@ Each row is one place that chooses a Node version. The `dev` column is what `dev
    - [x] Pin every action by SHA with a version comment. `tests.yml` uses unpinned `checkout@v4`, `cache@v4`, `setup-node@v4` and `nick-fields/retry@v2`.
    - [x] Run `updateSDKQueries.yml` and `release.yml` by `workflow_dispatch` on the branch before merge, since pull requests do not trigger them. `release.yml` passed and opened #123, now closed. `updateSDKQueries.yml` passed and opened #124, which replaces the bot's #115.
 5. Gen scripts
-   - [ ] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
-   - [ ] Remove `ts-node` if nothing else uses it.
-   - [ ] Show that `generated/` and `dist` match the `ts-node` output from the same commit.
+   - [x] Replace `node --loader ts-node/esm` with `tsx` in `gen-clients`, `gen-webhooks`, `gen-version` and `fragment-node-client-codegen`.
+   - [x] Remove `ts-node`. Nothing else used it. Add `tsx` ^4.23.15, the version workspaces resolves.
+   - [x] Show that `generated/` and `dist` match the `ts-node` output from the same commit.
    - [ ] Delete `plans/node-24.md`. Stages 1 to 4 must be checked off first, including Stage 3's release checks. If Stage 3 is still open, delete the plan in a separate PR after it closes.
 
 ## Validation on 2026-12-03
