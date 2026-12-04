@@ -3,7 +3,47 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
+permissions:
+  contents: read
+
 jobs:
+  # The published package supports Node 18 and newer, but development and CI
+  # run only the .nvmrc version. This job loads the committed dist on every
+  # supported major. Vitest 4 requires Node 20, so Node 18 skips unit tests.
+  compatibility:
+    name: compatibility (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: Load the CommonJS entry
+        run: node -e "require('./dist/cjs/src/index.js')"
+
+      - name: Load the ES module entry
+        run: node --input-type=module -e "await import('./dist/esm/src/index.mjs')"
+
+      - name: Run the codegen bin
+        run: node dist/esm/src/bin.js --help
+
+      - name: Run unit tests
+        if: matrix.node != 18
+        run: yarn test:unit
+
   integration-tests:
     runs-on: ubuntu-latest
 
@@ -15,7 +55,7 @@ jobs:
       API_URL: ${{secrets.API_URL}}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -25,20 +65,20 @@ jobs:
           corepack enable
           echo "dir=$(yarn config get cacheFolder)" >> $GITHUB_OUTPUT
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: yarn-cache
         with:
           path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
           key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
           restore-keys: ${{ runner.os }}-yarn-
 
-      - name: Use Node.js 20.x
-        uses: actions/setup-node@v4
+      - name: Use Node.js from .nvmrc
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: 20.x
+          node-version-file: .nvmrc
 
       - name: Install dependencies
-        uses: nick-fields/retry@v2
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
           retry_on: error
           timeout_minutes: 5
@@ -47,7 +87,7 @@ jobs:
 
       - name: Cache Homebrew
         id: cache-homebrew
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             /home/linuxbrew/.linuxbrew

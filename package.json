@@ -5,20 +5,21 @@
     "postinstall": "chmod 644 dist/esm/src/bin.js",
     "test": "vitest",
     "test:ci": "vitest run",
-    "gen-clients": "rm -rf ./generated/* && yarn node --loader=ts-node/esm src/codegen.ts && yarn gen-webhooks",
-    "gen-webhooks": "yarn node --loader=ts-node/esm src/webhookCodegen.ts",
+    "test:unit": "vitest run --exclude tests/basic-test.test.ts --exclude tests/generated-sdk.test.ts",
+    "gen-clients": "rm -rf ./generated/* && tsx src/codegen.ts && yarn gen-webhooks",
+    "gen-webhooks": "tsx src/webhookCodegen.ts",
     "build": "yarn gen-clients && yarn gen-version && rm -rf ./dist && yarn build:cjs && yarn build:esm",
     "build:cjs": "tsc -p tsconfig.cjs.json && ./fixup",
     "build:esm": "tsc -p tsconfig.esm.json && mv ./dist/esm/src/index.js ./dist/esm/src/index.mjs",
     "lint": "eslint --ignore-path .gitignore --cache --cache-location ./node_modules/.cache/eslint .",
-    "gen-version": "node --loader ts-node/esm scripts/genVersion.ts",
+    "gen-version": "tsx scripts/genVersion.ts",
     "typecheck": "tsc --skipLibCheck --noEmit",
     "typecheck-special": "tsc --skipLibCheck --noEmit",
     "start-docs": "node scripts/hostDocs.js",
     "gen-docs": "yarn typedoc --plugin typedoc-plugin-markdown --entryPointStrategy expand ./src --exclude ./src/bin.ts --exclude ./src/getToken.ts --entryPointStrategy expand ./generated/generated.ts --entryPointStrategy expand ./generated/webhooks.ts",
     "prepack": "yarn build",
     "postversion": "yarn gen-version",
-    "fragment-node-client-codegen": "node --loader ts-node/esm --no-warnings=ExperimentalWarning src/bin.ts",
+    "fragment-node-client-codegen": "tsx src/bin.ts",
     "update-test-schema": "./scripts/update-test-schema.sh",
     "prepublishOnly": "yarn build"
   },
@@ -78,7 +79,7 @@
     "json-schema-to-typescript": "^16.0.0",
     "msw": "^2.7.0",
     "prettier": "3.2.5",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
     "typedoc": "^0.25.13",
     "typedoc-plugin-markdown": "^3.17.1",
     "typescript": "^5.1.6",
@@ -142,5 +143,5 @@
     "money",
     "payments"
   ],
-  "packageManager": "yarn@4.9.2+sha512.1fc009bc09d13cfd0e19efa44cbfc2b9cf6ca61482725eb35bbc5e257e093ebf4130db6dfe15d604ff4b79efd8e1e8e99b25fa7d0a6197c9f9826358d4d65c3c"
+  "packageManager": "yarn@4.10.3+sha512.c38cafb5c7bb273f3926d04e55e1d8c9dfa7d9c3ea1f36a4868fa028b9e5f72298f0b7f401ad5eb921749eb012eb1c3bb74bf7503df3ee43fd600d14a018266f"
 }
