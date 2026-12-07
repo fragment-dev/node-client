@@ -3865,10 +3865,14 @@ export type SceneEntryInput = {
 };
 
 export type SceneEventInput = {
+  /** A free-text explanation of this scenario step. */
+  description?: InputMaybe<Scalars['String']['input']>;
   /** The simulated Ledger Entry. Required when eventType is `entry`. */
   entry?: InputMaybe<SceneEntryInput>;
   /** The type of the Scene Event. */
   eventType: SceneEventType;
+  /** EXPERIMENTAL: Funds-flow steps for this scenario step, in integer minor units or parameter references. */
+  flowTransition?: InputMaybe<SceneFlowTransitionInput>;
   /** The simulated Payment lifecycle transition. Required when eventType is `payment`. */
   payment?: InputMaybe<ScenePaymentEventInput>;
 };
@@ -3880,6 +3884,58 @@ export enum SceneEventType {
   /** One lifecycle transition of a simulated Payment. */
   Payment = 'payment'
 }
+
+/** EXPERIMENTAL: Funds earmarked within an entity. */
+export type SceneFlowAccountInput = {
+  amount: Scalars['String']['input'];
+  key: Scalars['SafeString']['input'];
+};
+
+/** EXPERIMENTAL: The currency of a flow step. */
+export type SceneFlowCurrencyInput = {
+  code: CurrencyCode;
+  customCurrencyId?: InputMaybe<Scalars['SafeString']['input']>;
+};
+
+/** EXPERIMENTAL: An entity, or one named account inside an entity. */
+export type SceneFlowEndpointInput = {
+  /** A named account of the entity, from a split or an earlier transfer. */
+  account?: InputMaybe<Scalars['SafeString']['input']>;
+  /** The entity key. */
+  entity: Scalars['SafeString']['input'];
+};
+
+/** EXPERIMENTAL: One flow step. `transfer` steps use `from`, `to`, `amount` and `currency`. `split` steps use `entity`, `currency` and `accounts`. */
+export type SceneFlowStepInput = {
+  /** The named accounts of a split. */
+  accounts?: InputMaybe<Array<SceneFlowAccountInput>>;
+  /** Nonnegative integer minor units or a scenario parameter reference. */
+  amount?: InputMaybe<Scalars['String']['input']>;
+  /** The currency of the displayed amounts. */
+  currency: SceneFlowCurrencyInput;
+  /** The entity whose funds a split partitions. */
+  entity?: InputMaybe<Scalars['SafeString']['input']>;
+  /** The source of a transfer. */
+  from?: InputMaybe<SceneFlowEndpointInput>;
+  /** The destination of a transfer. */
+  to?: InputMaybe<SceneFlowEndpointInput>;
+  /** The kind of step. */
+  type: SceneFlowStepKind;
+};
+
+/** EXPERIMENTAL: The kind of a flow step. */
+export enum SceneFlowStepKind {
+  /** Partitions an entity's unallocated funds into named accounts without changing its total. */
+  Split = 'split',
+  /** Moves funds between two connected entities. */
+  Transfer = 'transfer'
+}
+
+/** EXPERIMENTAL: Display-only funds movement for a scenario step. */
+export type SceneFlowTransitionInput = {
+  /** The flow steps, applied in order. */
+  steps: Array<SceneFlowStepInput>;
+};
 
 export type SceneInput = {
   /** The ordered simulated events that make up the Scene. */
@@ -4028,12 +4084,48 @@ export type SchemaExternalAccountMatchInput = {
   linkType?: InputMaybe<LinkType>;
 };
 
+/** EXPERIMENTAL: An existing account displayed under an entity. */
+export type SchemaFlowAccountInput = {
+  /** The account path, with instance values or scenario parameter placeholders for templates. */
+  path: Scalars['ParameterizedString']['input'];
+};
+
+/** EXPERIMENTAL: An entity role, instantiated by scenario parameters. */
+export type SchemaFlowEntityInput = {
+  /** The account paths to display for this entity. */
+  accounts?: InputMaybe<Array<SchemaFlowAccountInput>>;
+  /** The scenario parameter identifying an instance, such as user_id for Alice. */
+  identityParameter?: InputMaybe<Scalars['SafeString']['input']>;
+  /** A stable key for the entity role. */
+  key: Scalars['SafeString']['input'];
+  /** The display name of the role or static entity. */
+  name: Scalars['String']['input'];
+  /** Relationship to the ledger owner: senders appear left, receivers right. Required for every entity except the ledger entity. */
+  relationship?: InputMaybe<SchemaFlowRelationship>;
+};
+
+/** EXPERIMENTAL: Entities in a schema flow. */
+export type SchemaFlowInput = {
+  /** The entity roles and their associated accounts. */
+  entities: Array<SchemaFlowEntityInput>;
+  /** EXPERIMENTAL: The entity whose ledger contains the chart of accounts. */
+  ledgerEntity?: InputMaybe<Scalars['SafeString']['input']>;
+};
+
+/** EXPERIMENTAL: An entity relationship to the ledger owner. */
+export enum SchemaFlowRelationship {
+  Receiver = 'receiver',
+  Sender = 'sender'
+}
+
 /** Input to the API for creating a Schema. */
 export type SchemaInput = {
   /** The Chart of Accounts for the Schema. */
   chartOfAccounts: ChartOfAccountsInput;
   /** The consistency configuration for this Schema. */
   consistencyConfig?: InputMaybe<SchemaConsistencyConfigInput>;
+  /** EXPERIMENTAL: Entities and account relationships for the optional schema flow. */
+  flow?: InputMaybe<SchemaFlowInput>;
   /** Any groups associated with this Schema. */
   groups?: InputMaybe<Array<GroupInput>>;
   /** The key of the Schema. This is a stable, unique identifier for the Schema. Uniqueness is enforced at the Workspace level. */
