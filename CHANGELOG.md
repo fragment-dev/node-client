@@ -8,6 +8,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Releases prior to `2.0.0` were published before this changelog was added and  
 are not documented here.
 
+## [2.6.0]
+
+### Added
+
+- New webhook events for inquiries, chargebacks, and disputes.
+- `getPayment`, `listPayments` and the mutations that return a payment now
+  select the payment's `rail`.
+
+### Changed
+
+- GraphQL requests use Node's built-in `fetch`. Node no longer prints the
+  `DEP0169` (`url.parse()`) deprecation warning.
+- A failed connection now rejects with `TypeError: fetch failed` and puts the
+  system error on `cause`. It previously rejected with `node-fetch`'s
+  `FetchError`. Retries are unchanged.
+- Tests that mock the SDK must intercept `fetch`. Mocks that intercept Node's
+  `http` module, such as nock before v14, no longer see GraphQL requests.
+
+### Fixed
+
+- `verifyWebhook` checks the signature over the raw bytes of a `Buffer` or
+  `Uint8Array` payload. It previously decoded the payload first, which dropped
+  a leading byte order mark.
+
 ## [2.5.0]
 
 ### Added
