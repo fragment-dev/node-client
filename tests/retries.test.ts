@@ -235,6 +235,18 @@ describe("HTTP error retries", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it("does not retry a query that fetch rejects before sending", async () => {
+    const malformedRequest = new TypeError("invalid header name");
+    const request = vi
+      .spyOn(GraphQLClient.prototype, "request")
+      .mockRejectedValue(malformedRequest);
+
+    const promise = makeClient().getLedger({ ik: "ledger-ik" });
+
+    await expect(promise).rejects.toBe(malformedRequest);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it("retries a query that is rate limited", async () => {
     const attempts = vi.fn();
     server.use(

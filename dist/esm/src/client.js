@@ -6,11 +6,21 @@ import { getToken } from "./getToken.js";
 import { AddLedgerEntriesError, BadRequestError, FragmentError, InternalError, } from "./errors.js";
 import { DEFAULT_RETRY_CONFIG } from "./retryConfig.js";
 const isRetryableHttpStatus = (status) => status === 429 || status >= 500;
-// graphql-request's node-fetch rejects a failed connection with a FetchError of
-// type "system"; any other rejection is not a transport failure.
-const isNetworkError = (error) => error instanceof Error &&
-    error.name === "FetchError" &&
-    error.type === "system";
+// Native fetch rejects a failed connection with a TypeError whose cause is the
+// underlying failure. A TypeError without a cause is a malformed request, an
+// invalid URL carries ERR_INVALID_URL, and an abort or timeout is a
+// DOMException. None of those succeed on a retry.
+const isNetworkError = (error) => {
+    if (!(error instanceof TypeError)) {
+        return false;
+    }
+    const { cause } = error;
+    return (cause !== undefined &&
+        cause?.code !== "ERR_INVALID_URL");
+};
+// Replaces graphql-request's default node-fetch, which triggers Node's DEP0169
+// warning. Reads globalThis.fetch per call so later patches (msw) still apply.
+const nativeFetch = (input, init) => globalThis.fetch(input, init);
 const classifyRequestError = (error) => {
     if (error instanceof ClientError) {
         return {
@@ -123,7 +133,7 @@ const createRequestWrapper = (tokenCache, params, retryConfig) => async (request
 };
 export const createFragmentClient = ({ params, getSdk, retryConfig = DEFAULT_RETRY_CONFIG, }) => {
     const { apiUrl } = params;
-    const graphql = new GraphQLClient(apiUrl);
+    const graphql = new GraphQLClient(apiUrl, { fetch: nativeFetch });
     const tokenCache = {};
     const requestWrapper = createRequestWrapper(tokenCache, params, retryConfig);
     if (getSdk) {
