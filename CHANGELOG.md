@@ -12,20 +12,19 @@ are not documented here.
 
 ### Added
 
-- Eleven payment dispute webhook events join `WebhookEvent`, covering
-  inquiries, chargebacks and response due date changes, such as
-  `PaymentDisputeInquiryCreatedEvent` and `PaymentDisputeChargebackWonEvent`.
+- New webhook events for inquiries, chargebacks, and disputes.
 - `getPayment`, `listPayments` and the mutations that return a payment now
   select the payment's `rail`.
-- `PaymentRail`, `PaymentDisputeStatus` and `PaymentDisputeOutcome` are
-  exported from `@fragment-dev/node-client/types`.
 
 ### Changed
 
-- GraphQL requests now use Node's built-in `fetch` in place of `node-fetch`.
-  This removes Node's `DEP0169` (`url.parse()`) deprecation warning. Test
-  mocks that intercept Node's `http` module, such as nock before v14, no
-  longer see these requests; mocks that patch `fetch` do.
+- GraphQL requests use Node's built-in `fetch`. Node no longer prints the
+  `DEP0169` (`url.parse()`) deprecation warning.
+- A failed connection now rejects with `TypeError: fetch failed` and puts the
+  system error on `cause`. It previously rejected with `node-fetch`'s
+  `FetchError`. Retries are unchanged.
+- Tests that mock the SDK must intercept `fetch`. Mocks that intercept Node's
+  `http` module, such as nock before v14, no longer see GraphQL requests.
 
 ### Fixed
 
