@@ -394,6 +394,14 @@ export var SceneEventType;
     /** One lifecycle transition of a simulated Payment. */
     SceneEventType["Payment"] = "payment";
 })(SceneEventType || (SceneEventType = {}));
+/** EXPERIMENTAL: The kind of a flow step. */
+export var SceneFlowStepKind;
+(function (SceneFlowStepKind) {
+    /** Partitions an entity's unallocated funds into named accounts without changing its total. */
+    SceneFlowStepKind["Split"] = "split";
+    /** Moves funds between two connected entities. */
+    SceneFlowStepKind["Transfer"] = "transfer";
+})(SceneFlowStepKind || (SceneFlowStepKind = {}));
 /**
  * The consistency modes available for entities created within this Schema.
  *
@@ -406,6 +414,12 @@ export var SchemaConsistencyMode;
     /** Strongly consistent entity updates */
     SchemaConsistencyMode["Strong"] = "strong";
 })(SchemaConsistencyMode || (SchemaConsistencyMode = {}));
+/** EXPERIMENTAL: An entity relationship to the ledger owner. */
+export var SchemaFlowRelationship;
+(function (SchemaFlowRelationship) {
+    SchemaFlowRelationship["Receiver"] = "receiver";
+    SchemaFlowRelationship["Sender"] = "sender";
+})(SchemaFlowRelationship || (SchemaFlowRelationship = {}));
 /** The status of a Ledger Account. */
 export var SchemaLedgerAccountStatus;
 (function (SchemaLedgerAccountStatus) {
