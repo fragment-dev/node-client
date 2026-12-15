@@ -9,8 +9,7 @@
     "schema": { "key": "payments" },
     "event": {
       "occurredAt": "2026-10-28T11:59:00.000Z",
-      "attempt": { "id": "attempt-one" },
-      "ledgerEntry": { "id": "public-entry-one" }
+      "attempt": { "id": "attempt-one" }
     }
   }
 }
