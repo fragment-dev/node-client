@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddLedgerEntryRuntimeDocument = exports.MigrateLedgerEntryDocument = exports.ReverseLedgerEntryDocument = exports.AddLedgerEntryDocument = exports.AddLedgerEntriesDocument = exports.InstantiateLedgerAccountDocument = exports.DeleteLedgerDocument = exports.CreateLedgerDocument = exports.DeleteSchemaDocument = exports.StoreSchemaDocument = exports.UnitEnv = exports.TxType = exports.StripeEnv = exports.SchemaSystemLineKind = exports.SchemaPaymentTypeStatus = exports.SchemaPaymentTypeRail = exports.SchemaPaymentTypeDirection = exports.SchemaPaymentAccountingEventKey = exports.SchemaLedgerEntryStatus = exports.SchemaLedgerAccountStatus = exports.SchemaFlowRelationship = exports.SchemaConsistencyMode = exports.SceneFlowStepKind = exports.SceneEventType = exports.ReadBalancesConsistencyMode = exports.ReadBalanceConsistencyMode = exports.PostLinesAs = exports.PaymentStatus = exports.PaymentRefundStatus = exports.PaymentRail = exports.PaymentMode = exports.PaymentMethodSetupStatus = exports.PaymentDisputeStatus = exports.PaymentDisputeOutcome = exports.PaymentCurrencyCode = exports.PaymentAttemptStatus = exports.LinkType = exports.LedgerTypes = exports.LedgerMigrationStatus = exports.LedgerLinesConsistencyMode = exports.LedgerDataMigrationStatus = exports.LedgerAccountTypes = exports.LedgerAccountClearingStatus = exports.IncreaseEnv = exports.Granularity = exports.ExternalTxSource = exports.ExternalTransferType = exports.CurrencyMode = exports.CurrencyCode = exports.BalanceUpdateConsistencyMode = void 0;
-exports.getSdk = exports.DeleteWebhookSubscriptionDocument = exports.ListWebhookSubscriptionsDocument = exports.CreateWebhookSubscriptionDocument = exports.GetPaymentMethodSetupDocument = exports.CreatePaymentMethodSetupDocument = exports.DeletePaymentMethodDocument = exports.GetPaymentMethodDocument = exports.ListPaymentMethodsDocument = exports.ListPaymentsDocument = exports.GetPaymentDocument = exports.RefundPaymentDocument = exports.RetryPaymentDocument = exports.CreatePaymentDocument = exports.CreateCustomCurrencyDocument = exports.GetEntriesToMigrateForLedgerAccountDataMigrationDocument = exports.GetAccountDataMigrationsDocument = exports.GetEntriesToMigrateForLedgerEntryDataMigrationDocument = exports.GetEntryDataMigrationsDocument = exports.ListLedgerEntryGroupBalancesDocument = exports.GetWorkspaceDocument = exports.ListLedgerEntriesDocument = exports.GetSchemaDocument = exports.GetLedgerAccountBalanceDocument = exports.GetLedgerAccountLinesDocument = exports.ListMultiCurrencyLedgerAccountBalancesDocument = exports.ListLedgerAccountBalancesDocument = exports.ListLedgerAccountsDocument = exports.GetLedgerEntryDocument = exports.GetLedgerDocument = exports.DeleteCustomTxsDocument = exports.SyncCustomTxsByLinkIkDocument = exports.SyncCustomAccountsByLinkIkDocument = exports.SyncCustomTxsDocument = exports.SyncCustomAccountsDocument = exports.CreateCustomLinkDocument = exports.UpdateLedgerDocument = exports.UpdateLedgerEntryDocument = exports.ReconcileTxRuntimeDocument = exports.ReconcileTxDocument = void 0;
+exports.CreateLedgerDocument = exports.DeleteSchemaDocument = exports.StoreSchemaDocument = exports.UnitEnv = exports.TxType = exports.StripeEnv = exports.SimulatePaymentStatus = exports.SchemaSystemLineKind = exports.SchemaRouteTypeStatus = exports.SchemaRouteTypeInstrument = exports.SchemaRouteTypeDirection = exports.SchemaPaymentTypeStatus = exports.SchemaPaymentTypeRail = exports.SchemaPaymentTypeOrigin = exports.SchemaPaymentTypeDirection = exports.SchemaPaymentAccountingEventKey = exports.SchemaLedgerEntryStatus = exports.SchemaLedgerAccountStatus = exports.SchemaFlowRelationship = exports.SchemaDraftAuthorType = exports.SchemaConsistencyMode = exports.SceneFlowStepKind = exports.SceneEventType = exports.ReadBalancesConsistencyMode = exports.ReadBalanceConsistencyMode = exports.PostLinesAs = exports.PaymentStatus = exports.PaymentRouteStatus = exports.PaymentRefundStatus = exports.PaymentRail = exports.PaymentMode = exports.PaymentMethodSetupStatus = exports.PaymentDisputeStatus = exports.PaymentDisputeOutcome = exports.PaymentCurrencyCode = exports.PaymentAttemptStatus = exports.LinkType = exports.LedgerTypes = exports.LedgerMigrationStatus = exports.LedgerLinesConsistencyMode = exports.LedgerDataMigrationStatus = exports.LedgerAccountTypes = exports.LedgerAccountClearingStatus = exports.IncreaseEnv = exports.Granularity = exports.ExternalTxSource = exports.ExternalTransferType = exports.CurrencyMode = exports.CurrencyCode = exports.BalanceUpdateConsistencyMode = void 0;
+exports.ListWebhookSubscriptionsDocument = exports.CreateWebhookSubscriptionDocument = exports.ReconcilePaymentDocument = exports.SimulatePaymentDocument = exports.GetPaymentRouteDocument = exports.CreatePaymentRouteDocument = exports.GetPaymentMethodSetupDocument = exports.CreatePaymentMethodSetupDocument = exports.DeletePaymentMethodDocument = exports.GetPaymentMethodDocument = exports.ListPaymentMethodsByOwnerDocument = exports.ListPaymentMethodsDocument = exports.ListPaymentsDocument = exports.GetPaymentDocument = exports.RefundPaymentDocument = exports.RetryPaymentDocument = exports.CreatePaymentDocument = exports.CreateCustomCurrencyDocument = exports.GetEntriesToMigrateForLedgerAccountDataMigrationDocument = exports.GetAccountDataMigrationsDocument = exports.GetEntriesToMigrateForLedgerEntryDataMigrationDocument = exports.GetEntryDataMigrationsDocument = exports.ListLedgerEntryGroupBalancesDocument = exports.GetWorkspaceDocument = exports.ListLedgerEntriesDocument = exports.GetSchemaDocument = exports.GetLedgerAccountBalanceDocument = exports.GetLedgerAccountLinesDocument = exports.ListMultiCurrencyLedgerAccountBalancesDocument = exports.ListLedgerAccountBalancesDocument = exports.ListLedgerAccountsDocument = exports.GetLedgerEntryDocument = exports.GetLedgerDocument = exports.DeleteCustomTxsDocument = exports.SyncCustomTxsByLinkIkDocument = exports.SyncCustomAccountsByLinkIkDocument = exports.SyncCustomTxsDocument = exports.SyncCustomAccountsDocument = exports.CreateCustomLinkDocument = exports.UpdateLedgerDocument = exports.UpdateLedgerEntryDocument = exports.ReconcileTxRuntimeDocument = exports.ReconcileTxDocument = exports.AddLedgerEntryRuntimeDocument = exports.MigrateLedgerEntryDocument = exports.ReverseLedgerEntryDocument = exports.AddLedgerEntryDocument = exports.AddLedgerEntriesDocument = exports.InstantiateLedgerAccountDocument = exports.DeleteLedgerDocument = void 0;
+exports.getSdk = exports.DeleteWebhookSubscriptionDocument = void 0;
 const graphql_tag_1 = require("graphql-tag");
 /** Used to configure the write-consistency of a Ledger Account's balance. See [Configure consistency](https://fragment.dev/docs/configure-consistency). */
 var BalanceUpdateConsistencyMode;
@@ -348,13 +349,23 @@ var PaymentRefundStatus;
     PaymentRefundStatus["Processing"] = "processing";
     PaymentRefundStatus["Settled"] = "settled";
 })(PaymentRefundStatus || (exports.PaymentRefundStatus = PaymentRefundStatus = {}));
+/** Status of a Payment Route. */
+var PaymentRouteStatus;
+(function (PaymentRouteStatus) {
+    PaymentRouteStatus["Active"] = "active";
+    PaymentRouteStatus["Failed"] = "failed";
+    PaymentRouteStatus["Processing"] = "processing";
+})(PaymentRouteStatus || (exports.PaymentRouteStatus = PaymentRouteStatus = {}));
 /** Status of a Payment. */
 var PaymentStatus;
 (function (PaymentStatus) {
     PaymentStatus["Accepted"] = "accepted";
     PaymentStatus["NeedsPaymentMethod"] = "needs_payment_method";
     PaymentStatus["Processing"] = "processing";
+    PaymentStatus["Reconciled"] = "reconciled";
+    PaymentStatus["Returned"] = "returned";
     PaymentStatus["Settled"] = "settled";
+    PaymentStatus["Unreconciled"] = "unreconciled";
 })(PaymentStatus || (exports.PaymentStatus = PaymentStatus = {}));
 /**
  * Controls how lines are posted for a Ledger Entry.
@@ -401,9 +412,7 @@ var SceneEventType;
 /** EXPERIMENTAL: The kind of a flow step. */
 var SceneFlowStepKind;
 (function (SceneFlowStepKind) {
-    /** Partitions an entity's unallocated funds into named accounts without changing its total. */
-    SceneFlowStepKind["Split"] = "split";
-    /** Moves funds between two connected entities. */
+    /** Moves funds between entities or accounts within one entity. */
     SceneFlowStepKind["Transfer"] = "transfer";
 })(SceneFlowStepKind || (exports.SceneFlowStepKind = SceneFlowStepKind = {}));
 /**
@@ -418,6 +427,18 @@ var SchemaConsistencyMode;
     /** Strongly consistent entity updates */
     SchemaConsistencyMode["Strong"] = "strong";
 })(SchemaConsistencyMode || (exports.SchemaConsistencyMode = SchemaConsistencyMode = {}));
+/** The kind of principal that saved a Schema Draft. */
+var SchemaDraftAuthorType;
+(function (SchemaDraftAuthorType) {
+    /** An API client. `id` is the API client ID. */
+    SchemaDraftAuthorType["ApiClient"] = "api_client";
+    /** An email address recorded before authors were typed. `id` is the email address. */
+    SchemaDraftAuthorType["Email"] = "email";
+    /** An MCP client. `id` is the MCP client ID. */
+    SchemaDraftAuthorType["McpClient"] = "mcp_client";
+    /** A Workspace user. `id` is the user ID. */
+    SchemaDraftAuthorType["RequestUser"] = "request_user";
+})(SchemaDraftAuthorType || (exports.SchemaDraftAuthorType = SchemaDraftAuthorType = {}));
 /** EXPERIMENTAL: An entity relationship to the ledger owner. */
 var SchemaFlowRelationship;
 (function (SchemaFlowRelationship) {
@@ -464,6 +485,14 @@ var SchemaPaymentTypeDirection;
     /** Money moves out of the Payment Account. */
     SchemaPaymentTypeDirection["Payout"] = "payout";
 })(SchemaPaymentTypeDirection || (exports.SchemaPaymentTypeDirection = SchemaPaymentTypeDirection = {}));
+/** Who starts the payments of a Payment Type. */
+var SchemaPaymentTypeOrigin;
+(function (SchemaPaymentTypeOrigin) {
+    /** You start the payment with createPayment. */
+    SchemaPaymentTypeOrigin["Originated"] = "originated";
+    /** A third party starts the payment by sending to a Payment Route. */
+    SchemaPaymentTypeOrigin["Received"] = "received";
+})(SchemaPaymentTypeOrigin || (exports.SchemaPaymentTypeOrigin = SchemaPaymentTypeOrigin = {}));
 /** A payment network a Payment Type moves money over. */
 var SchemaPaymentTypeRail;
 (function (SchemaPaymentTypeRail) {
@@ -478,6 +507,24 @@ var SchemaPaymentTypeStatus;
     /** The Payment Type is active. */
     SchemaPaymentTypeStatus["Active"] = "active";
 })(SchemaPaymentTypeStatus || (exports.SchemaPaymentTypeStatus = SchemaPaymentTypeStatus = {}));
+/** The movements a Payment Route accepts. */
+var SchemaRouteTypeDirection;
+(function (SchemaRouteTypeDirection) {
+    /** Payins, where a third party sends money, and payouts, where a third party pulls money. */
+    SchemaRouteTypeDirection["Both"] = "both";
+})(SchemaRouteTypeDirection || (exports.SchemaRouteTypeDirection = SchemaRouteTypeDirection = {}));
+/** The kind of receiving instrument a Payment Route provisions. */
+var SchemaRouteTypeInstrument;
+(function (SchemaRouteTypeInstrument) {
+    /** A bank account number that receives ACH payments. */
+    SchemaRouteTypeInstrument["BankAccount"] = "bank_account";
+})(SchemaRouteTypeInstrument || (exports.SchemaRouteTypeInstrument = SchemaRouteTypeInstrument = {}));
+/** The status of a Route Type. */
+var SchemaRouteTypeStatus;
+(function (SchemaRouteTypeStatus) {
+    /** The Route Type is active. */
+    SchemaRouteTypeStatus["Active"] = "active";
+})(SchemaRouteTypeStatus || (exports.SchemaRouteTypeStatus = SchemaRouteTypeStatus = {}));
 /**
  * Identifies a system-owned line in a payment entry. The amounts of system
  * lines are filled by Fragment when the payment entry is posted.
@@ -498,6 +545,8 @@ var SchemaSystemLineKind;
     SchemaSystemLineKind["PaymentFeeLine"] = "payment_fee_line";
     /** The line restoring the Fragment fee to the Payment Account when a payout fails. */
     SchemaSystemLineKind["PaymentFeeReversalLine"] = "payment_fee_reversal_line";
+    /** The line carrying the returned amount of a received pay-in, posted to the Payment Account. */
+    SchemaSystemLineKind["PaymentPayinReturnLine"] = "payment_payin_return_line";
     /** The line removing the payout amount from the Payment Account when a payout is initiated. */
     SchemaSystemLineKind["PaymentPayoutLine"] = "payment_payout_line";
     /** The line restoring the payout return amount to the Payment Account when a payout is returned. */
@@ -511,6 +560,12 @@ var SchemaSystemLineKind;
     /** The line carrying the settled payment amount, posted to the Payment Account. */
     SchemaSystemLineKind["PaymentSettlementLine"] = "payment_settlement_line";
 })(SchemaSystemLineKind || (exports.SchemaSystemLineKind = SchemaSystemLineKind = {}));
+/** The outcome of submitting a simulated Payment. */
+var SimulatePaymentStatus;
+(function (SimulatePaymentStatus) {
+    /** The payment provider accepted the simulation. The Payment is created when the funds arrive. */
+    SimulatePaymentStatus["Success"] = "success";
+})(SimulatePaymentStatus || (exports.SimulatePaymentStatus = SimulatePaymentStatus = {}));
 var StripeEnv;
 (function (StripeEnv) {
     StripeEnv["Livemode"] = "livemode";
@@ -2156,7 +2211,9 @@ exports.ListPaymentMethodsDocument = (0, graphql_tag_1.gql) `
   ) {
     paymentMethods(
       filter: {
-        user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        owner: {
+          user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        }
       }
       after: $after
       first: $first
@@ -2183,6 +2240,45 @@ exports.ListPaymentMethodsDocument = (0, graphql_tag_1.gql) `
     }
   }
 `;
+exports.ListPaymentMethodsByOwnerDocument = (0, graphql_tag_1.gql) `
+  query listPaymentMethodsByOwner(
+    $owner: OwnerFilter!
+    $after: String
+    $first: Int
+    $before: String
+    $last: Int
+  ) {
+    paymentMethods(
+      filter: { owner: $owner }
+      after: $after
+      first: $first
+      before: $before
+      last: $last
+    ) {
+      nodes {
+        __typename
+        id
+        created
+        ... on CardPaymentMethod {
+          brand
+          last4
+          expiryMonth
+          expiryYear
+        }
+        ... on BankAccountPaymentMethod {
+          bankName
+          last4
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+        hasPreviousPage
+        startCursor
+      }
+    }
+  }
+`;
 exports.GetPaymentMethodDocument = (0, graphql_tag_1.gql) `
   query getPaymentMethod($id: ID!) {
     paymentMethod(paymentMethod: { id: $id }) {
@@ -2194,6 +2290,10 @@ exports.GetPaymentMethodDocument = (0, graphql_tag_1.gql) `
         last4
         expiryMonth
         expiryYear
+      }
+      ... on BankAccountPaymentMethod {
+        bankName
+        last4
       }
     }
   }
@@ -2292,6 +2392,181 @@ exports.GetPaymentMethodSetupDocument = (0, graphql_tag_1.gql) `
           expiryMonth
           expiryYear
         }
+      }
+    }
+  }
+`;
+exports.CreatePaymentRouteDocument = (0, graphql_tag_1.gql) `
+  mutation createPaymentRoute(
+    $ik: SafeString!
+    $ledger: LedgerMatchInput!
+    $paymentRoute: CreatePaymentRouteInput!
+  ) {
+    createPaymentRoute(ik: $ik, ledger: $ledger, paymentRoute: $paymentRoute) {
+      __typename
+      ... on CreatePaymentRouteResult {
+        isIkReplay
+        paymentRoute {
+          id
+          ik
+          status
+          type
+          typeVersion
+          parameters
+          created
+          tags {
+            key
+            value
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+exports.GetPaymentRouteDocument = (0, graphql_tag_1.gql) `
+  query getPaymentRoute($paymentRoute: PaymentRouteMatchInput!) {
+    paymentRoute(paymentRoute: $paymentRoute) {
+      id
+      ik
+      status
+      type
+      typeVersion
+      parameters
+      created
+      tags {
+        key
+        value
+      }
+      achReceivingDetails {
+        accountNumber
+        routingNumber
+        bankName
+      }
+    }
+  }
+`;
+exports.SimulatePaymentDocument = (0, graphql_tag_1.gql) `
+  mutation simulatePayment($ik: SafeString!, $payment: SimulatePaymentInput!) {
+    simulatePayment(ik: $ik, payment: $payment) {
+      __typename
+      ... on SimulatePaymentResult {
+        status
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+exports.ReconcilePaymentDocument = (0, graphql_tag_1.gql) `
+  mutation reconcilePayment(
+    $payment: PaymentMatchInput!
+    $paymentType: SafeString!
+    $typeVersion: Int!
+    $parameters: JSON
+  ) {
+    reconcilePayment(
+      payment: $payment
+      paymentType: $paymentType
+      typeVersion: $typeVersion
+      parameters: $parameters
+    ) {
+      __typename
+      ... on ReconcilePaymentResult {
+        isIkReplay
+        payment {
+          id
+          ik
+          status
+          type
+          typeVersion
+          amount
+          currency {
+            code
+          }
+          rail
+        }
+        newLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversedLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversingLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
       }
     }
   }
@@ -2485,6 +2760,9 @@ function getSdk(client, withWrapper = defaultWrapper) {
         listPaymentMethods(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(exports.ListPaymentMethodsDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "listPaymentMethods", "query", variables);
         },
+        listPaymentMethodsByOwner(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(exports.ListPaymentMethodsByOwnerDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "listPaymentMethodsByOwner", "query", variables);
+        },
         getPaymentMethod(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(exports.GetPaymentMethodDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "getPaymentMethod", "query", variables);
         },
@@ -2496,6 +2774,18 @@ function getSdk(client, withWrapper = defaultWrapper) {
         },
         getPaymentMethodSetup(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(exports.GetPaymentMethodSetupDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "getPaymentMethodSetup", "query", variables);
+        },
+        createPaymentRoute(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(exports.CreatePaymentRouteDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "createPaymentRoute", "mutation", variables);
+        },
+        getPaymentRoute(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(exports.GetPaymentRouteDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "getPaymentRoute", "query", variables);
+        },
+        simulatePayment(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(exports.SimulatePaymentDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "simulatePayment", "mutation", variables);
+        },
+        reconcilePayment(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(exports.ReconcilePaymentDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "reconcilePayment", "mutation", variables);
         },
         createWebhookSubscription(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(exports.CreateWebhookSubscriptionDocument, variables, Object.assign(Object.assign({}, requestHeaders), wrappedRequestHeaders)), "createWebhookSubscription", "mutation", variables);

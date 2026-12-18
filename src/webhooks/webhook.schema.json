@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:fragment:webhooks",
-  "title": "Fragment webhook envelope and Payment events",
+  "title": "Fragment webhook envelope and events",
   "definitions": {
     "Envelope": {
       "type": "object",
@@ -330,6 +330,73 @@
       "required": ["id", "type", "occurredAt", "data"],
       "additionalProperties": true
     },
+    "PaymentAchPayoutAcceptedEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment.ach_payout_accepted" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "payment": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                },
+                "attempt": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string", "minLength": 1 } },
+                  "required": ["id"],
+                  "additionalProperties": true
+                }
+              },
+              "required": ["occurredAt", "attempt"],
+              "additionalProperties": true
+            }
+          },
+          "required": ["workspace", "payment", "ledger", "schema", "event"],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
     "PaymentCardDeclinedEvent": {
       "type": "object",
       "properties": {
@@ -532,6 +599,15 @@
               "required": ["key"],
               "additionalProperties": true
             },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
             "event": {
               "type": "object",
               "properties": {
@@ -551,6 +627,183 @@
             }
           },
           "required": ["workspace", "payment", "ledger", "schema", "event"],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
+    "PaymentReceivedEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment.received" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "payment": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                }
+              },
+              "required": ["occurredAt"],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "workspace",
+            "payment",
+            "ledger",
+            "schema",
+            "paymentRoute",
+            "event"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
+    "PaymentReconciledEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment.reconciled" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "payment": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                },
+                "reversedLedgerEntry": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string", "minLength": 1 } },
+                  "required": ["id"],
+                  "additionalProperties": true
+                },
+                "reversingLedgerEntry": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string", "minLength": 1 } },
+                  "required": ["id"],
+                  "additionalProperties": true
+                },
+                "newLedgerEntry": {
+                  "type": "object",
+                  "properties": { "id": { "type": "string", "minLength": 1 } },
+                  "required": ["id"],
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "occurredAt",
+                "reversedLedgerEntry",
+                "reversingLedgerEntry",
+                "newLedgerEntry"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "workspace",
+            "payment",
+            "ledger",
+            "schema",
+            "paymentRoute",
+            "event"
+          ],
           "additionalProperties": true
         }
       },
@@ -1573,15 +1826,219 @@
       "required": ["id", "type", "occurredAt", "data"],
       "additionalProperties": true
     },
+    "PaymentRouteCreatedEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment_route.created" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                }
+              },
+              "required": ["occurredAt"],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "workspace",
+            "paymentRoute",
+            "ledger",
+            "schema",
+            "event"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
+    "PaymentRouteActivatedEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment_route.activated" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                }
+              },
+              "required": ["occurredAt"],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "workspace",
+            "paymentRoute",
+            "ledger",
+            "schema",
+            "event"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
+    "PaymentRouteFailedEvent": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "const": "payment_route.failed" },
+        "occurredAt": {
+          "type": "string",
+          "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "workspace": {
+              "type": "object",
+              "properties": { "id": { "type": "string", "minLength": 1 } },
+              "required": ["id"],
+              "additionalProperties": true
+            },
+            "paymentRoute": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "ledger": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "ik": { "type": "string", "minLength": 1 }
+              },
+              "required": ["id", "ik"],
+              "additionalProperties": true
+            },
+            "schema": {
+              "type": "object",
+              "properties": { "key": { "type": "string", "minLength": 1 } },
+              "required": ["key"],
+              "additionalProperties": true
+            },
+            "event": {
+              "type": "object",
+              "properties": {
+                "occurredAt": {
+                  "type": "string",
+                  "pattern": "^((\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-((0[13578]|1[02])-(0[1-9]|[12]\\d|3[01])|(0[469]|11)-(0[1-9]|[12]\\d|30)|(02)-(0[1-9]|1\\d|2[0-8])))T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(\\.\\d+)?(Z|([+-]\\d{2}:?\\d{2}))$"
+                }
+              },
+              "required": ["occurredAt"],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "workspace",
+            "paymentRoute",
+            "ledger",
+            "schema",
+            "event"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": ["id", "type", "occurredAt", "data"],
+      "additionalProperties": true
+    },
     "KnownEvent": {
       "anyOf": [
         { "$ref": "#/definitions/PaymentCreatedEvent" },
         { "$ref": "#/definitions/PaymentCheckoutEvent" },
         { "$ref": "#/definitions/PaymentRetryEvent" },
         { "$ref": "#/definitions/PaymentCardCapturedEvent" },
+        { "$ref": "#/definitions/PaymentAchPayoutAcceptedEvent" },
         { "$ref": "#/definitions/PaymentCardDeclinedEvent" },
         { "$ref": "#/definitions/PaymentCard3DSCanceledEvent" },
         { "$ref": "#/definitions/PaymentSettledEvent" },
+        { "$ref": "#/definitions/PaymentReceivedEvent" },
+        { "$ref": "#/definitions/PaymentReconciledEvent" },
         { "$ref": "#/definitions/PaymentRefundInitiatedEvent" },
         { "$ref": "#/definitions/PaymentRefundSettledEvent" },
         { "$ref": "#/definitions/PaymentRefundFailedEvent" },
@@ -1597,7 +2054,10 @@
         { "$ref": "#/definitions/PaymentDisputeChargebackAcceptedEvent" },
         { "$ref": "#/definitions/PaymentDisputeChargebackLostEvent" },
         { "$ref": "#/definitions/PaymentDisputeChargebackWonEvent" },
-        { "$ref": "#/definitions/PaymentDisputeChargebackRefundedEvent" }
+        { "$ref": "#/definitions/PaymentDisputeChargebackRefundedEvent" },
+        { "$ref": "#/definitions/PaymentRouteCreatedEvent" },
+        { "$ref": "#/definitions/PaymentRouteActivatedEvent" },
+        { "$ref": "#/definitions/PaymentRouteFailedEvent" }
       ]
     }
   },
@@ -1613,9 +2073,12 @@
               "payment.checkout",
               "payment.retry",
               "payment.card_captured",
+              "payment.ach_payout_accepted",
               "payment.card_declined",
               "payment.card_3ds_canceled",
               "payment.settled",
+              "payment.received",
+              "payment.reconciled",
               "payment.refund_initiated",
               "payment.refund_settled",
               "payment.refund_failed",
@@ -1629,7 +2092,10 @@
               "payment.dispute_chargeback_accepted",
               "payment.dispute_chargeback_lost",
               "payment.dispute_chargeback_won",
-              "payment.dispute_chargeback_refunded"
+              "payment.dispute_chargeback_refunded",
+              "payment_route.created",
+              "payment_route.activated",
+              "payment_route.failed"
             ]
           }
         },

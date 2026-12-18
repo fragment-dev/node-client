@@ -1581,7 +1581,9 @@ query listPaymentMethods(
   $last: Int
 ) {
   paymentMethods(
-    filter: { user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } } }
+    filter: {
+      owner: { user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } } }
+    }
     after: $after
     first: $first
     before: $before
@@ -1607,6 +1609,44 @@ query listPaymentMethods(
   }
 }
 
+query listPaymentMethodsByOwner(
+  $owner: OwnerFilter!
+  $after: String
+  $first: Int
+  $before: String
+  $last: Int
+) {
+  paymentMethods(
+    filter: { owner: $owner }
+    after: $after
+    first: $first
+    before: $before
+    last: $last
+  ) {
+    nodes {
+      __typename
+      id
+      created
+      ... on CardPaymentMethod {
+        brand
+        last4
+        expiryMonth
+        expiryYear
+      }
+      ... on BankAccountPaymentMethod {
+        bankName
+        last4
+      }
+    }
+    pageInfo {
+      hasNextPage
+      endCursor
+      hasPreviousPage
+      startCursor
+    }
+  }
+}
+
 query getPaymentMethod($id: ID!) {
   paymentMethod(paymentMethod: { id: $id }) {
     __typename
@@ -1617,6 +1657,10 @@ query getPaymentMethod($id: ID!) {
       last4
       expiryMonth
       expiryYear
+    }
+    ... on BankAccountPaymentMethod {
+      bankName
+      last4
     }
   }
 }
@@ -1712,6 +1756,177 @@ query getPaymentMethodSetup($ik: SafeString!, $ledgerIk: SafeString!) {
         expiryMonth
         expiryYear
       }
+    }
+  }
+}
+
+mutation createPaymentRoute(
+  $ik: SafeString!
+  $ledger: LedgerMatchInput!
+  $paymentRoute: CreatePaymentRouteInput!
+) {
+  createPaymentRoute(ik: $ik, ledger: $ledger, paymentRoute: $paymentRoute) {
+    __typename
+    ... on CreatePaymentRouteResult {
+      isIkReplay
+      paymentRoute {
+        id
+        ik
+        status
+        type
+        typeVersion
+        parameters
+        created
+        tags {
+          key
+          value
+        }
+      }
+    }
+    ... on BadRequestError {
+      code
+      message
+      retryable
+    }
+    ... on InternalError {
+      code
+      message
+      retryable
+    }
+  }
+}
+
+query getPaymentRoute($paymentRoute: PaymentRouteMatchInput!) {
+  paymentRoute(paymentRoute: $paymentRoute) {
+    id
+    ik
+    status
+    type
+    typeVersion
+    parameters
+    created
+    tags {
+      key
+      value
+    }
+    achReceivingDetails {
+      accountNumber
+      routingNumber
+      bankName
+    }
+  }
+}
+
+mutation simulatePayment($ik: SafeString!, $payment: SimulatePaymentInput!) {
+  simulatePayment(ik: $ik, payment: $payment) {
+    __typename
+    ... on SimulatePaymentResult {
+      status
+    }
+    ... on BadRequestError {
+      code
+      message
+      retryable
+    }
+    ... on InternalError {
+      code
+      message
+      retryable
+    }
+  }
+}
+
+mutation reconcilePayment(
+  $payment: PaymentMatchInput!
+  $paymentType: SafeString!
+  $typeVersion: Int!
+  $parameters: JSON
+) {
+  reconcilePayment(
+    payment: $payment
+    paymentType: $paymentType
+    typeVersion: $typeVersion
+    parameters: $parameters
+  ) {
+    __typename
+    ... on ReconcilePaymentResult {
+      isIkReplay
+      payment {
+        id
+        ik
+        status
+        type
+        typeVersion
+        amount
+        currency {
+          code
+        }
+        rail
+      }
+      newLedgerEntry {
+        ik
+        id
+        created
+        posted
+        type
+        description
+        hidden
+        lines {
+          nodes {
+            id
+            amount
+            account {
+              path
+            }
+          }
+        }
+      }
+      reversedLedgerEntry {
+        ik
+        id
+        created
+        posted
+        type
+        description
+        hidden
+        lines {
+          nodes {
+            id
+            amount
+            account {
+              path
+            }
+          }
+        }
+      }
+      reversingLedgerEntry {
+        ik
+        id
+        created
+        posted
+        type
+        description
+        hidden
+        lines {
+          nodes {
+            id
+            amount
+            account {
+              path
+            }
+          }
+        }
+      }
+    }
+    ... on BadRequestError {
+      code
+      message
+      retryable
+    }
+    ... on InternalError {
+      code
+      message
+      retryable
     }
   }
 }

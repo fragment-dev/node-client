@@ -1,4 +1,4 @@
-export type WebhookEvent = PaymentCreatedEvent | PaymentCheckoutEvent | PaymentRetryEvent | PaymentCardCapturedEvent | PaymentCardDeclinedEvent | PaymentCard3DSCanceledEvent | PaymentSettledEvent | PaymentRefundInitiatedEvent | PaymentRefundSettledEvent | PaymentRefundFailedEvent | PaymentDisputeChargebackCreatedEvent | PaymentDisputeInquiryCreatedEvent | PaymentDisputeResponseDueChangedEvent | PaymentDisputeInquiryEvidenceSubmittedEvent | PaymentDisputeInquiryClosedEvent | PaymentDisputeInquiryEscalatedEvent | PaymentDisputeChargebackEvidenceSubmittedEvent | PaymentDisputeChargebackAcceptedEvent | PaymentDisputeChargebackLostEvent | PaymentDisputeChargebackWonEvent | PaymentDisputeChargebackRefundedEvent;
+export type WebhookEvent = PaymentCreatedEvent | PaymentCheckoutEvent | PaymentRetryEvent | PaymentCardCapturedEvent | PaymentAchPayoutAcceptedEvent | PaymentCardDeclinedEvent | PaymentCard3DSCanceledEvent | PaymentSettledEvent | PaymentReceivedEvent | PaymentReconciledEvent | PaymentRefundInitiatedEvent | PaymentRefundSettledEvent | PaymentRefundFailedEvent | PaymentDisputeChargebackCreatedEvent | PaymentDisputeInquiryCreatedEvent | PaymentDisputeResponseDueChangedEvent | PaymentDisputeInquiryEvidenceSubmittedEvent | PaymentDisputeInquiryClosedEvent | PaymentDisputeInquiryEscalatedEvent | PaymentDisputeChargebackEvidenceSubmittedEvent | PaymentDisputeChargebackAcceptedEvent | PaymentDisputeChargebackLostEvent | PaymentDisputeChargebackWonEvent | PaymentDisputeChargebackRefundedEvent | PaymentRouteCreatedEvent | PaymentRouteActivatedEvent | PaymentRouteFailedEvent;
 export interface PaymentCreatedEvent {
     id: string;
     type: "payment.created";
@@ -113,6 +113,33 @@ export interface PaymentCardCapturedEvent {
         };
     };
 }
+export interface PaymentAchPayoutAcceptedEvent {
+    id: string;
+    type: "payment.ach_payout_accepted";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+            attempt: {
+                id: string;
+            };
+        };
+    };
+}
 export interface PaymentCardDeclinedEvent {
     id: string;
     type: "payment.card_declined";
@@ -192,9 +219,78 @@ export interface PaymentSettledEvent {
         schema: {
             key: string;
         };
+        paymentRoute?: {
+            id: string;
+            ik: string;
+        };
         event: {
             occurredAt: string;
             ledgerEntry: {
+                id: string;
+            };
+        };
+    };
+}
+export interface PaymentReceivedEvent {
+    id: string;
+    type: "payment.received";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        paymentRoute: {
+            id: string;
+            ik: string;
+        };
+        event: {
+            occurredAt: string;
+        };
+    };
+}
+export interface PaymentReconciledEvent {
+    id: string;
+    type: "payment.reconciled";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        payment: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        paymentRoute: {
+            id: string;
+            ik: string;
+        };
+        event: {
+            occurredAt: string;
+            reversedLedgerEntry: {
+                id: string;
+            };
+            reversingLedgerEntry: {
+                id: string;
+            };
+            newLedgerEntry: {
                 id: string;
             };
         };
@@ -599,6 +695,78 @@ export interface PaymentDisputeChargebackRefundedEvent {
             ledgerEntry: {
                 id: string;
             };
+        };
+    };
+}
+export interface PaymentRouteCreatedEvent {
+    id: string;
+    type: "payment_route.created";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        paymentRoute: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+        };
+    };
+}
+export interface PaymentRouteActivatedEvent {
+    id: string;
+    type: "payment_route.activated";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        paymentRoute: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
+        };
+    };
+}
+export interface PaymentRouteFailedEvent {
+    id: string;
+    type: "payment_route.failed";
+    occurredAt: string;
+    data: {
+        workspace: {
+            id: string;
+        };
+        paymentRoute: {
+            id: string;
+            ik: string;
+        };
+        ledger: {
+            id: string;
+            ik: string;
+        };
+        schema: {
+            key: string;
+        };
+        event: {
+            occurredAt: string;
         };
     };
 }
