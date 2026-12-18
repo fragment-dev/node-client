@@ -344,13 +344,23 @@ export var PaymentRefundStatus;
     PaymentRefundStatus["Processing"] = "processing";
     PaymentRefundStatus["Settled"] = "settled";
 })(PaymentRefundStatus || (PaymentRefundStatus = {}));
+/** Status of a Payment Route. */
+export var PaymentRouteStatus;
+(function (PaymentRouteStatus) {
+    PaymentRouteStatus["Active"] = "active";
+    PaymentRouteStatus["Failed"] = "failed";
+    PaymentRouteStatus["Processing"] = "processing";
+})(PaymentRouteStatus || (PaymentRouteStatus = {}));
 /** Status of a Payment. */
 export var PaymentStatus;
 (function (PaymentStatus) {
     PaymentStatus["Accepted"] = "accepted";
     PaymentStatus["NeedsPaymentMethod"] = "needs_payment_method";
     PaymentStatus["Processing"] = "processing";
+    PaymentStatus["Reconciled"] = "reconciled";
+    PaymentStatus["Returned"] = "returned";
     PaymentStatus["Settled"] = "settled";
+    PaymentStatus["Unreconciled"] = "unreconciled";
 })(PaymentStatus || (PaymentStatus = {}));
 /**
  * Controls how lines are posted for a Ledger Entry.
@@ -397,9 +407,7 @@ export var SceneEventType;
 /** EXPERIMENTAL: The kind of a flow step. */
 export var SceneFlowStepKind;
 (function (SceneFlowStepKind) {
-    /** Partitions an entity's unallocated funds into named accounts without changing its total. */
-    SceneFlowStepKind["Split"] = "split";
-    /** Moves funds between two connected entities. */
+    /** Moves funds between entities or accounts within one entity. */
     SceneFlowStepKind["Transfer"] = "transfer";
 })(SceneFlowStepKind || (SceneFlowStepKind = {}));
 /**
@@ -414,6 +422,18 @@ export var SchemaConsistencyMode;
     /** Strongly consistent entity updates */
     SchemaConsistencyMode["Strong"] = "strong";
 })(SchemaConsistencyMode || (SchemaConsistencyMode = {}));
+/** The kind of principal that saved a Schema Draft. */
+export var SchemaDraftAuthorType;
+(function (SchemaDraftAuthorType) {
+    /** An API client. `id` is the API client ID. */
+    SchemaDraftAuthorType["ApiClient"] = "api_client";
+    /** An email address recorded before authors were typed. `id` is the email address. */
+    SchemaDraftAuthorType["Email"] = "email";
+    /** An MCP client. `id` is the MCP client ID. */
+    SchemaDraftAuthorType["McpClient"] = "mcp_client";
+    /** A Workspace user. `id` is the user ID. */
+    SchemaDraftAuthorType["RequestUser"] = "request_user";
+})(SchemaDraftAuthorType || (SchemaDraftAuthorType = {}));
 /** EXPERIMENTAL: An entity relationship to the ledger owner. */
 export var SchemaFlowRelationship;
 (function (SchemaFlowRelationship) {
@@ -460,6 +480,14 @@ export var SchemaPaymentTypeDirection;
     /** Money moves out of the Payment Account. */
     SchemaPaymentTypeDirection["Payout"] = "payout";
 })(SchemaPaymentTypeDirection || (SchemaPaymentTypeDirection = {}));
+/** Who starts the payments of a Payment Type. */
+export var SchemaPaymentTypeOrigin;
+(function (SchemaPaymentTypeOrigin) {
+    /** You start the payment with createPayment. */
+    SchemaPaymentTypeOrigin["Originated"] = "originated";
+    /** A third party starts the payment by sending to a Payment Route. */
+    SchemaPaymentTypeOrigin["Received"] = "received";
+})(SchemaPaymentTypeOrigin || (SchemaPaymentTypeOrigin = {}));
 /** A payment network a Payment Type moves money over. */
 export var SchemaPaymentTypeRail;
 (function (SchemaPaymentTypeRail) {
@@ -474,6 +502,24 @@ export var SchemaPaymentTypeStatus;
     /** The Payment Type is active. */
     SchemaPaymentTypeStatus["Active"] = "active";
 })(SchemaPaymentTypeStatus || (SchemaPaymentTypeStatus = {}));
+/** The movements a Payment Route accepts. */
+export var SchemaRouteTypeDirection;
+(function (SchemaRouteTypeDirection) {
+    /** Payins, where a third party sends money, and payouts, where a third party pulls money. */
+    SchemaRouteTypeDirection["Both"] = "both";
+})(SchemaRouteTypeDirection || (SchemaRouteTypeDirection = {}));
+/** The kind of receiving instrument a Payment Route provisions. */
+export var SchemaRouteTypeInstrument;
+(function (SchemaRouteTypeInstrument) {
+    /** A bank account number that receives ACH payments. */
+    SchemaRouteTypeInstrument["BankAccount"] = "bank_account";
+})(SchemaRouteTypeInstrument || (SchemaRouteTypeInstrument = {}));
+/** The status of a Route Type. */
+export var SchemaRouteTypeStatus;
+(function (SchemaRouteTypeStatus) {
+    /** The Route Type is active. */
+    SchemaRouteTypeStatus["Active"] = "active";
+})(SchemaRouteTypeStatus || (SchemaRouteTypeStatus = {}));
 /**
  * Identifies a system-owned line in a payment entry. The amounts of system
  * lines are filled by Fragment when the payment entry is posted.
@@ -494,6 +540,8 @@ export var SchemaSystemLineKind;
     SchemaSystemLineKind["PaymentFeeLine"] = "payment_fee_line";
     /** The line restoring the Fragment fee to the Payment Account when a payout fails. */
     SchemaSystemLineKind["PaymentFeeReversalLine"] = "payment_fee_reversal_line";
+    /** The line carrying the returned amount of a received pay-in, posted to the Payment Account. */
+    SchemaSystemLineKind["PaymentPayinReturnLine"] = "payment_payin_return_line";
     /** The line removing the payout amount from the Payment Account when a payout is initiated. */
     SchemaSystemLineKind["PaymentPayoutLine"] = "payment_payout_line";
     /** The line restoring the payout return amount to the Payment Account when a payout is returned. */
@@ -507,6 +555,12 @@ export var SchemaSystemLineKind;
     /** The line carrying the settled payment amount, posted to the Payment Account. */
     SchemaSystemLineKind["PaymentSettlementLine"] = "payment_settlement_line";
 })(SchemaSystemLineKind || (SchemaSystemLineKind = {}));
+/** The outcome of submitting a simulated Payment. */
+export var SimulatePaymentStatus;
+(function (SimulatePaymentStatus) {
+    /** The payment provider accepted the simulation. The Payment is created when the funds arrive. */
+    SimulatePaymentStatus["Success"] = "success";
+})(SimulatePaymentStatus || (SimulatePaymentStatus = {}));
 export var StripeEnv;
 (function (StripeEnv) {
     StripeEnv["Livemode"] = "livemode";
@@ -2152,7 +2206,9 @@ export const ListPaymentMethodsDocument = gql `
   ) {
     paymentMethods(
       filter: {
-        user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        owner: {
+          user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        }
       }
       after: $after
       first: $first
@@ -2179,6 +2235,45 @@ export const ListPaymentMethodsDocument = gql `
     }
   }
 `;
+export const ListPaymentMethodsByOwnerDocument = gql `
+  query listPaymentMethodsByOwner(
+    $owner: OwnerFilter!
+    $after: String
+    $first: Int
+    $before: String
+    $last: Int
+  ) {
+    paymentMethods(
+      filter: { owner: $owner }
+      after: $after
+      first: $first
+      before: $before
+      last: $last
+    ) {
+      nodes {
+        __typename
+        id
+        created
+        ... on CardPaymentMethod {
+          brand
+          last4
+          expiryMonth
+          expiryYear
+        }
+        ... on BankAccountPaymentMethod {
+          bankName
+          last4
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+        hasPreviousPage
+        startCursor
+      }
+    }
+  }
+`;
 export const GetPaymentMethodDocument = gql `
   query getPaymentMethod($id: ID!) {
     paymentMethod(paymentMethod: { id: $id }) {
@@ -2190,6 +2285,10 @@ export const GetPaymentMethodDocument = gql `
         last4
         expiryMonth
         expiryYear
+      }
+      ... on BankAccountPaymentMethod {
+        bankName
+        last4
       }
     }
   }
@@ -2288,6 +2387,181 @@ export const GetPaymentMethodSetupDocument = gql `
           expiryMonth
           expiryYear
         }
+      }
+    }
+  }
+`;
+export const CreatePaymentRouteDocument = gql `
+  mutation createPaymentRoute(
+    $ik: SafeString!
+    $ledger: LedgerMatchInput!
+    $paymentRoute: CreatePaymentRouteInput!
+  ) {
+    createPaymentRoute(ik: $ik, ledger: $ledger, paymentRoute: $paymentRoute) {
+      __typename
+      ... on CreatePaymentRouteResult {
+        isIkReplay
+        paymentRoute {
+          id
+          ik
+          status
+          type
+          typeVersion
+          parameters
+          created
+          tags {
+            key
+            value
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+export const GetPaymentRouteDocument = gql `
+  query getPaymentRoute($paymentRoute: PaymentRouteMatchInput!) {
+    paymentRoute(paymentRoute: $paymentRoute) {
+      id
+      ik
+      status
+      type
+      typeVersion
+      parameters
+      created
+      tags {
+        key
+        value
+      }
+      achReceivingDetails {
+        accountNumber
+        routingNumber
+        bankName
+      }
+    }
+  }
+`;
+export const SimulatePaymentDocument = gql `
+  mutation simulatePayment($ik: SafeString!, $payment: SimulatePaymentInput!) {
+    simulatePayment(ik: $ik, payment: $payment) {
+      __typename
+      ... on SimulatePaymentResult {
+        status
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+export const ReconcilePaymentDocument = gql `
+  mutation reconcilePayment(
+    $payment: PaymentMatchInput!
+    $paymentType: SafeString!
+    $typeVersion: Int!
+    $parameters: JSON
+  ) {
+    reconcilePayment(
+      payment: $payment
+      paymentType: $paymentType
+      typeVersion: $typeVersion
+      parameters: $parameters
+    ) {
+      __typename
+      ... on ReconcilePaymentResult {
+        isIkReplay
+        payment {
+          id
+          ik
+          status
+          type
+          typeVersion
+          amount
+          currency {
+            code
+          }
+          rail
+        }
+        newLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversedLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversingLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
       }
     }
   }
@@ -2502,6 +2776,9 @@ export function getSdk(client, withWrapper = defaultWrapper) {
         listPaymentMethods(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(ListPaymentMethodsDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "listPaymentMethods", "query", variables);
         },
+        listPaymentMethodsByOwner(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(ListPaymentMethodsByOwnerDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "listPaymentMethodsByOwner", "query", variables);
+        },
         getPaymentMethod(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(GetPaymentMethodDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "getPaymentMethod", "query", variables);
         },
@@ -2513,6 +2790,18 @@ export function getSdk(client, withWrapper = defaultWrapper) {
         },
         getPaymentMethodSetup(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(GetPaymentMethodSetupDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "getPaymentMethodSetup", "query", variables);
+        },
+        createPaymentRoute(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(CreatePaymentRouteDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "createPaymentRoute", "mutation", variables);
+        },
+        getPaymentRoute(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(GetPaymentRouteDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "getPaymentRoute", "query", variables);
+        },
+        simulatePayment(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(SimulatePaymentDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "simulatePayment", "mutation", variables);
+        },
+        reconcilePayment(variables, requestHeaders) {
+            return withWrapper((wrappedRequestHeaders) => client.request(ReconcilePaymentDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "reconcilePayment", "mutation", variables);
         },
         createWebhookSubscription(variables, requestHeaders) {
             return withWrapper((wrappedRequestHeaders) => client.request(CreateWebhookSubscriptionDocument, variables, { ...requestHeaders, ...wrappedRequestHeaders }), "createWebhookSubscription", "mutation", variables);

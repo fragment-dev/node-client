@@ -62,6 +62,15 @@ export type Scalars = {
   UTCOffset: { input: string; output: string };
 };
 
+/** An attempt to pay out to a saved bank account by ACH. */
+export type AchPayoutAttempt = PaymentAttempt & {
+  __typename?: "AchPayoutAttempt";
+  /** The ID of this Payment attempt. */
+  id: Scalars["ID"]["output"];
+  /** The status of this Payment attempt. */
+  status: PaymentAttemptStatus;
+};
+
 /** Error returned when one or more Ledger Entries in the batch could not be added. */
 export type AddLedgerEntriesError = Error & {
   __typename?: "AddLedgerEntriesError";
@@ -196,7 +205,27 @@ export enum BalanceUpdateConsistencyMode {
   Strong = "strong",
 }
 
-/** A saved card. */
+/** A saved bank account that payouts can go to. A bank account is always owned by an Entity, the Ledger's `platform_entity`. */
+export type BankAccountPaymentMethod = PaymentMethod & {
+  __typename?: "BankAccountPaymentMethod";
+  /** The name of the bank, or null when it is not known. */
+  bankName?: Maybe<Scalars["String"]["output"]>;
+  /** When the payment method was saved. */
+  created: Scalars["DateTime"]["output"];
+  /** FRAGMENT ID of the saved Payment Method. */
+  id: Scalars["ID"]["output"];
+  /** The last four digits of the account number. */
+  last4: Scalars["String"]["output"];
+  /** The User or Entity who owns this payment method. */
+  owner: Owner;
+  /**
+   * The user who owns this payment method.
+   * @deprecated Use `owner`.
+   */
+  user?: Maybe<User>;
+};
+
+/** A saved card. A card is always owned by a User. */
 export type CardPaymentMethod = PaymentMethod & {
   __typename?: "CardPaymentMethod";
   /** The card network, for example `visa` or `mastercard`. */
@@ -211,8 +240,13 @@ export type CardPaymentMethod = PaymentMethod & {
   id: Scalars["ID"]["output"];
   /** The last four digits of the card number. */
   last4: Scalars["String"]["output"];
-  /** The user who owns this payment method. */
-  user: User;
+  /** The User or Entity who owns this payment method. */
+  owner: Owner;
+  /**
+   * The user who owns this card.
+   * @deprecated Use `owner`.
+   */
+  user?: Maybe<User>;
 };
 
 /** The input for your Chart of Accounts in a Schema. */
@@ -411,6 +445,30 @@ export type CreatePaymentResult = {
   isIkReplay: Scalars["Boolean"]["output"];
   /** The Payment that was created. */
   payment: Payment;
+};
+
+/** The Payment Route to create. */
+export type CreatePaymentRouteInput = {
+  /** Parameters for the specific Route Type. Must be a key-value pair of strings. Must be a flat object: nested objects and arrays are not supported. */
+  parameters?: InputMaybe<Scalars["JSON"]["input"]>;
+  /** The type of the Payment Route. Must be a Route Type defined in the Schema linked to the Ledger. */
+  type: Scalars["SafeString"]["input"];
+  /** The version of the Route Type. */
+  typeVersion: Scalars["Int"]["input"];
+};
+
+export type CreatePaymentRouteResponse =
+  | BadRequestError
+  | CreatePaymentRouteResult
+  | InternalError;
+
+/** The created Payment Route. */
+export type CreatePaymentRouteResult = {
+  __typename?: "CreatePaymentRouteResult";
+  /** Whether an earlier call with the same `ik` created this Payment Route. */
+  isIkReplay: Scalars["Boolean"]["output"];
+  /** The Payment Route that was created. */
+  paymentRoute: PaymentRoute;
 };
 
 export type CreateWebhookSubscriptionInput = {
@@ -787,6 +845,21 @@ export type DeletedCustomTx = {
 
 export type EmailFilter = {
   equalTo: Scalars["String"]["input"];
+};
+
+/** A legal entity Fragment knows. `platform_entity` is the business that onboarded the Ledger's Payment Account. */
+export type Entity = {
+  __typename?: "Entity";
+  /** The `ik` of the Entity. */
+  ik: Scalars["SafeString"]["output"];
+};
+
+/** Specify an Entity by its `ik` and Ledger. */
+export type EntityFilter = {
+  /** The `ik` of the Entity. The only allowed value is `platform_entity`, the business that onboarded the Ledger's Payment Account. */
+  ik: Scalars["SafeString"]["input"];
+  /** The Ledger the Entity belongs to. */
+  ledger: LedgerMatchInput;
 };
 
 export type EntryGroupMatchInput = {
@@ -2131,7 +2204,7 @@ export type LedgerEntryInput = {
   ledger?: InputMaybe<LedgerMatchInput>;
   /** The Ledger Lines to create as part of this Ledger Entry. This cannot be used with Ledger Entries that have a 'type' i.e.  Ledger Entries defined in the Schema. This can be useful during non-routine operations such as an incident. It is not recommended to use 'lines' during routine operations. */
   lines?: InputMaybe<Array<LedgerLineInput>>;
-  /** Parameters to be included in a templated Ledger Entry. All provided parameters must be present in the typed Ledger Entry within the Schema linked to the provided Ledger. */
+  /** Parameters to be included in a templated Ledger Entry. All provided parameters must be present in the typed Ledger Entry within the Schema linked to the provided Ledger. A Ledger Entry can have up to 1000 parameters, where each scalar parameter, each key in each element of a repeated parameter, and each empty element counts as one. Its parameters can be up to 262144 bytes, measured as UTF-8 JSON. */
   parameters?: InputMaybe<Scalars["JSON"]["input"]>;
   /** ISO 8601 timestamp to post this Ledger Entry e.g. "2021-01-01" or "2021-01-01T16:45:00Z". Will error out if supplied to reconcileTx or createOrder since the transaction timestamp will be used instead */
   posted?: InputMaybe<Scalars["DateTime"]["input"]>;
@@ -2536,6 +2609,8 @@ export type Mutation = {
   createPayment: CreatePaymentResponse;
   /** Save a Payment Method for a User without charging it. */
   createPaymentMethodSetup: CreatePaymentMethodSetupResponse;
+  /** Create a Payment Route. It starts as `processing` and can receive funds once it is `active`. */
+  createPaymentRoute: CreatePaymentRouteResponse;
   createWebhookSubscription: CreateWebhookSubscriptionResponse;
   /** Delete Txs on a Custom Link. Once deleted, a Tx will not show up in listing queries, but can be resolved by if you lookup by its Fragment ID. */
   deleteCustomTxs: DeleteCustomTxsResponse;
@@ -2560,6 +2635,13 @@ export type Mutation = {
    *   2. Post a new Ledger Entry with the new type, typeVersion, and parameters provided
    */
   migrateLedgerEntry: MigrateLedgerEntryResponse;
+  /**
+   * Reconcile an `unreconciled` received Payment to a received Payment Type.
+   *
+   * It reverses the Payment Route's `unreconciled` Ledger Entry and posts the Payment Type's `reconciled` Ledger Entry under the same `ik`, atomically with the Payment becoming `reconciled`.
+   * A reconciled Payment is final. Calling again with the same Payment Type, version and parameters returns the same result; anything else is an error.
+   */
+  reconcilePayment: ReconcilePaymentResponse;
   /** This mutation is used to [reconcile](https://fragment.dev/docs/reconcile-payments#reconcile-a-tx) transactions from an external system into a Ledger Entry. This mutation does not require an idempotency key since a transaction can only be reconciled once per Linked Ledger Account.  If you are reconciling a transfer between two Link Accounts which are both linked to the same Ledger, use a transit account in between to split the transfer into two `reconcileTx` calls. */
   reconcileTx: ReconcileTxResponse;
   /**
@@ -2573,6 +2655,10 @@ export type Mutation = {
   retryPayment: RetryPaymentResponse;
   /** Reverses a Ledger Entry */
   reverseLedgerEntry: ReverseLedgerEntryResponse;
+  /** Save a work in progress of a Schema as a Schema Draft. When called by an API client, it also replaces the content of the Schema Designer room of the Schema, and creates the room when it does not exist. */
+  saveSchemaDraft: SaveSchemaDraftResponse;
+  /** Simulate a Payment arriving on a Payment Route. Only available in sandbox workspaces. The Payment is created when the funds arrive, not by this call. */
+  simulatePayment: SimulatePaymentResponse;
   /**
    * Stores a Schema in your workspace. If no Schema with the same key exists in your worksapce, a new Schema is created.
    * Else, the Schema is updated, and every Ledger associated with it is migrated to the latest version.
@@ -2647,6 +2733,13 @@ export type MutationCreatePaymentMethodSetupArgs = {
 };
 
 /** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
+export type MutationCreatePaymentRouteArgs = {
+  ik: Scalars["SafeString"]["input"];
+  ledger: LedgerMatchInput;
+  paymentRoute: CreatePaymentRouteInput;
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
 export type MutationCreateWebhookSubscriptionArgs = {
   input: CreateWebhookSubscriptionInput;
 };
@@ -2689,6 +2782,14 @@ export type MutationMigrateLedgerEntryArgs = {
 };
 
 /** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
+export type MutationReconcilePaymentArgs = {
+  parameters?: InputMaybe<Scalars["JSON"]["input"]>;
+  payment: PaymentMatchInput;
+  paymentType: Scalars["SafeString"]["input"];
+  typeVersion: Scalars["Int"]["input"];
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
 export type MutationReconcileTxArgs = {
   entry: LedgerEntryInput;
 };
@@ -2710,6 +2811,17 @@ export type MutationRetryPaymentArgs = {
 /** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
 export type MutationReverseLedgerEntryArgs = {
   id: Scalars["ID"]["input"];
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
+export type MutationSaveSchemaDraftArgs = {
+  draft: SaveSchemaDraftInput;
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
+export type MutationSimulatePaymentArgs = {
+  ik: Scalars["SafeString"]["input"];
+  payment: SimulatePaymentInput;
 };
 
 /** View the API guide [here](https://fragment.dev/api-reference/api-mutations) */
@@ -2758,6 +2870,23 @@ export type NotFoundError = Error & {
   retryable: Scalars["Boolean"]["output"];
 };
 
+/** The owner of a Payment Method. Exactly one of `user` or `entity` is set. */
+export type Owner = {
+  __typename?: "Owner";
+  /** The Entity that owns the Payment Method. */
+  entity?: Maybe<Entity>;
+  /** The User who owns the Payment Method. */
+  user?: Maybe<User>;
+};
+
+/** Filter by the owner of the Payment Method. Set exactly one of `user` or `entity`. */
+export type OwnerFilter = {
+  /** Filter by the Entity that owns the Payment Method. */
+  entity?: InputMaybe<EntityFilter>;
+  /** Filter by the User who owns the Payment Method. */
+  user?: InputMaybe<UserFilter>;
+};
+
 /** An object containing [pagination](https://fragment.dev/docs/query-data#basics-pagination) details. */
 export type PageInfo = {
   __typename?: "PageInfo";
@@ -2774,7 +2903,7 @@ export type Payment = {
   amount: Scalars["Int96"]["output"];
   /** The Payment's attempts, newest first. */
   attempts: PaymentAttemptsConnection;
-  /** The credential the payments SDK presents to `confirmPayment`. */
+  /** The credential the payments SDK presents to `confirmPayment`. `NOT_PRESENT` on a Payment the payments SDK cannot confirm. */
   clientSecret: Scalars["String"]["output"];
   created: Scalars["DateTime"]["output"];
   /** The currency this Payment is denominated in. */
@@ -2787,7 +2916,7 @@ export type Payment = {
   events: PaymentEventsConnection;
   /** The ID of this Payment. */
   id: Scalars["ID"]["output"];
-  /** The [Idempotency Key](https://fragment.dev/api-reference/api-overview#idempotency) the Payment was created with. */
+  /** The [Idempotency Key](https://fragment.dev/api-reference/api-overview#idempotency) the Payment was created with. FRAGMENT generates an opaque one for a received Payment. */
   ik: Scalars["SafeString"]["output"];
   /** The Ledger that this Payment belongs to. */
   ledger: Ledger;
@@ -2805,13 +2934,33 @@ export type Payment = {
   status: PaymentStatus;
   /** The set of tags attached to this Payment. Ledger Entries inherit these tags. */
   tags: Array<PaymentTag>;
-  /** The Payment Type in the Schema this Payment was created from. */
+  /** The Payment Type in the Schema this Payment was created from. `NOT_PRESENT` on a Payment that has no Payment Type. */
   type: Scalars["SafeString"]["output"];
-  /** The version of the Payment Type. */
+  /** The version of the Payment Type. `0` on a Payment that has no Payment Type. */
   typeVersion: Scalars["Int"]["output"];
 };
 
-/** One try at charging a Payment. */
+/** The payment provider created the payout and holds the money for it. The payout can still fail until it settles. */
+export type PaymentAchPayoutAcceptedEvent = PaymentEvent & {
+  __typename?: "PaymentAchPayoutAcceptedEvent";
+  /** The payout attempt. */
+  attempt: AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt;
+  /** The status of the attempt after this event. Always `processing`. */
+  attemptStatus: PaymentAttemptStatus;
+  /** The ID of this Payment event. */
+  id: Scalars["ID"]["output"];
+  /** When this event occurred. */
+  occurredAt: Scalars["DateTime"]["output"];
+  /** The status of the Payment after this event. Always `accepted`. */
+  paymentStatus: PaymentStatus;
+  /**
+   * The status of the Payment after this event.
+   * @deprecated Use `paymentStatus` on each event type.
+   */
+  status: PaymentStatus;
+};
+
+/** One try at a Payment. */
 export type PaymentAttempt = {
   /** The ID of this Payment attempt. */
   id: Scalars["ID"]["output"];
@@ -2830,7 +2979,9 @@ export enum PaymentAttemptStatus {
 export type PaymentAttemptsConnection = {
   __typename?: "PaymentAttemptsConnection";
   /** The current page of results. */
-  nodes: Array<CheckoutPaymentAttempt | SavedPaymentMethodPaymentAttempt>;
+  nodes: Array<
+    AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt
+  >;
   /** The pagination info for this list. */
   pageInfo: PageInfo;
 };
@@ -2839,7 +2990,7 @@ export type PaymentAttemptsConnection = {
 export type PaymentCard3DsCanceledEvent = PaymentEvent & {
   __typename?: "PaymentCard3DSCanceledEvent";
   /** The attempt the payer canceled or failed 3DS on. */
-  attempt: CheckoutPaymentAttempt | SavedPaymentMethodPaymentAttempt;
+  attempt: AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt;
   /** The status of the attempt after this event. Always `failed`. */
   attemptStatus: PaymentAttemptStatus;
   /** The ID of this Payment event. */
@@ -2861,7 +3012,9 @@ export type PaymentCard3DsCanceledEvent = PaymentEvent & {
 export type PaymentCardCapturedEvent = PaymentEvent & {
   __typename?: "PaymentCardCapturedEvent";
   /** The captured attempt. `null` on events recorded before attempts. */
-  attempt?: Maybe<CheckoutPaymentAttempt | SavedPaymentMethodPaymentAttempt>;
+  attempt?: Maybe<
+    AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt
+  >;
   /** The status of the attempt after this event. Always `succeeded`. `null` on events recorded before attempt statuses. */
   attemptStatus?: Maybe<PaymentAttemptStatus>;
   /** The ID of this Payment event. */
@@ -2881,7 +3034,7 @@ export type PaymentCardCapturedEvent = PaymentEvent & {
 export type PaymentCardDeclinedEvent = PaymentEvent & {
   __typename?: "PaymentCardDeclinedEvent";
   /** The attempt that failed. */
-  attempt: CheckoutPaymentAttempt | SavedPaymentMethodPaymentAttempt;
+  attempt: AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt;
   /** The status of the attempt after this event. Always `failed`. */
   attemptStatus: PaymentAttemptStatus;
   /** Why the card was declined, such as `insufficient_funds`, `card_country_not_allowed`, or `null` when no reason is known. */
@@ -2905,7 +3058,9 @@ export type PaymentCardDeclinedEvent = PaymentEvent & {
 export type PaymentCheckoutEvent = PaymentEvent & {
   __typename?: "PaymentCheckoutEvent";
   /** The attempt checkout started. `null` on events recorded before attempts. */
-  attempt?: Maybe<CheckoutPaymentAttempt | SavedPaymentMethodPaymentAttempt>;
+  attempt?: Maybe<
+    AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt
+  >;
   /** The status of the attempt after this event. Always `processing`. `null` on events recorded before attempt statuses. */
   attemptStatus?: Maybe<PaymentAttemptStatus>;
   /** The ID of this Payment event. */
@@ -3272,6 +3427,7 @@ export type PaymentEventsConnection = {
   __typename?: "PaymentEventsConnection";
   /** The current page of results. */
   nodes: Array<
+    | PaymentAchPayoutAcceptedEvent
     | PaymentCard3DsCanceledEvent
     | PaymentCardCapturedEvent
     | PaymentCardDeclinedEvent
@@ -3288,6 +3444,8 @@ export type PaymentEventsConnection = {
     | PaymentDisputeInquiryEscalatedEvent
     | PaymentDisputeInquiryEvidenceSubmittedEvent
     | PaymentDisputeResponseDueChangedEvent
+    | PaymentReceivedEvent
+    | PaymentReconciledEvent
     | PaymentRefundFailedEvent
     | PaymentRefundInitiatedEvent
     | PaymentRefundSettledEvent
@@ -3308,14 +3466,19 @@ export type PaymentMatchInput = {
   ledger?: InputMaybe<LedgerMatchInput>;
 };
 
-/** A payment method saved for a User. */
+/** A saved payment method. */
 export type PaymentMethod = {
   /** When the payment method was saved. */
   created: Scalars["DateTime"]["output"];
   /** FRAGMENT ID of the saved Payment Method. */
   id: Scalars["ID"]["output"];
-  /** The user who owns this payment method. */
-  user: User;
+  /** The User or Entity who owns this payment method. */
+  owner: Owner;
+  /**
+   * The user who owns this payment method.
+   * @deprecated Use `owner`.
+   */
+  user?: Maybe<User>;
 };
 
 /** Specify a saved Payment Method by its ID. */
@@ -3340,7 +3503,7 @@ export type PaymentMethodSetup = {
   /** Whether this Payment Method Setup was created in sandbox or production. */
   mode: PaymentMode;
   /** The Payment Method this setup saved, once its status is `saved`. */
-  paymentMethod?: Maybe<CardPaymentMethod>;
+  paymentMethod?: Maybe<BankAccountPaymentMethod | CardPaymentMethod>;
   /** The status of this Payment Method Setup. */
   status: PaymentMethodSetupStatus;
 };
@@ -3366,15 +3529,20 @@ export enum PaymentMethodSetupStatus {
 export type PaymentMethodsConnection = {
   __typename?: "PaymentMethodsConnection";
   /** The Payment Methods in this page. */
-  nodes: Array<CardPaymentMethod>;
+  nodes: Array<BankAccountPaymentMethod | CardPaymentMethod>;
   /** The pagination info for this page. */
   pageInfo: PageInfo;
 };
 
 /** Filter the list of saved Payment Methods returned. */
 export type PaymentMethodsFilterSet = {
-  /** Filter by the User the Payment Method belongs to. */
-  user: UserFilter;
+  /** Filter by the owner of the Payment Method. */
+  owner?: InputMaybe<OwnerFilter>;
+  /**
+   * Filter by the User the Payment Method belongs to.
+   * @deprecated Use `owner`.
+   */
+  user?: InputMaybe<UserFilter>;
 };
 
 /** Mode of a Payment. */
@@ -3390,6 +3558,44 @@ export enum PaymentRail {
   /** Card networks. */
   Card = "card",
 }
+
+/** The payment provider received funds on a Payment Route. The Payment is `processing` until the funds are available. */
+export type PaymentReceivedEvent = PaymentEvent & {
+  __typename?: "PaymentReceivedEvent";
+  /** The ID of this Payment event. */
+  id: Scalars["ID"]["output"];
+  /** When this event occurred. */
+  occurredAt: Scalars["DateTime"]["output"];
+  /** The status of the Payment after this event. Always `processing`. */
+  paymentStatus: PaymentStatus;
+  /**
+   * The status of the Payment after this event.
+   * @deprecated Use `paymentStatus` on each event type.
+   */
+  status: PaymentStatus;
+};
+
+/** A received Payment was reconciled to a Payment Type. The Payment Route's `unreconciled` Ledger Entry was reversed and the Payment Type's `reconciled` Ledger Entry was posted. */
+export type PaymentReconciledEvent = PaymentEvent & {
+  __typename?: "PaymentReconciledEvent";
+  /** The ID of this Payment event. */
+  id: Scalars["ID"]["output"];
+  /** The Payment Type's `reconciled` Ledger Entry. */
+  newLedgerEntry: LedgerEntry;
+  /** When this event occurred. */
+  occurredAt: Scalars["DateTime"]["output"];
+  /** The status of the Payment after this event. Always `reconciled`. */
+  paymentStatus: PaymentStatus;
+  /** The Payment Route's `unreconciled` Ledger Entry, which the reconciliation reversed. */
+  reversedLedgerEntry: LedgerEntry;
+  /** The Ledger Entry posted to reverse the `unreconciled` Ledger Entry. */
+  reversingLedgerEntry: LedgerEntry;
+  /**
+   * The status of the Payment after this event.
+   * @deprecated Use `paymentStatus` on each event type.
+   */
+  status: PaymentStatus;
+};
 
 /** A refund issued against a Payment. */
 export type PaymentRefund = {
@@ -3490,7 +3696,7 @@ export type PaymentRefundsConnection = {
 export type PaymentRetryEvent = PaymentEvent & {
   __typename?: "PaymentRetryEvent";
   /** The attempt the Retry started. */
-  attempt: SavedPaymentMethodPaymentAttempt;
+  attempt: AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt;
   /** The status of the attempt after this event. Always `processing`. */
   attemptStatus: PaymentAttemptStatus;
   /** The ID of this Payment event. */
@@ -3508,16 +3714,78 @@ export type PaymentRetryEvent = PaymentEvent & {
   status: PaymentStatus;
 };
 
+/** A destination for funds sent into a payment account, with its own bank details. */
+export type PaymentRoute = {
+  __typename?: "PaymentRoute";
+  /** The bank details for paying into this Payment Route by ACH. Null unless the Payment Route is `active`. */
+  achReceivingDetails?: Maybe<PaymentRouteAchReceivingDetails>;
+  /** When this Payment Route was created. */
+  created: Scalars["DateTime"]["output"];
+  /** The FRAGMENT ID of this Payment Route. */
+  id: Scalars["ID"]["output"];
+  /** The [Idempotency Key](https://fragment.dev/api-reference/api-overview#idempotency) this Payment Route was created with. */
+  ik: Scalars["SafeString"]["output"];
+  /** The Ledger that this Payment Route belongs to. */
+  ledger: Ledger;
+  /** Parameters the Payment Route was created with. */
+  parameters: Scalars["JSON"]["output"];
+  /** The status of this Payment Route. It can receive funds once it is `active`. */
+  status: PaymentRouteStatus;
+  /** The set of tags attached to this Payment Route, resolved from the parameters when it was created. */
+  tags: Array<PaymentRouteTag>;
+  /** The type of this Payment Route. It is a Route Type in the Schema linked to the Ledger. */
+  type: Scalars["SafeString"]["output"];
+  /** The version of the Route Type. */
+  typeVersion: Scalars["Int"]["output"];
+};
+
+/** The bank details a sender uses to pay into a Payment Route by ACH. */
+export type PaymentRouteAchReceivingDetails = {
+  __typename?: "PaymentRouteAchReceivingDetails";
+  /** The account number. */
+  accountNumber: Scalars["String"]["output"];
+  /** The name of the bank that holds the account. */
+  bankName?: Maybe<Scalars["String"]["output"]>;
+  /** The ABA routing number of the account. */
+  routingNumber: Scalars["String"]["output"];
+};
+
+/** Specify a Payment Route by using `id`, or `ik` and `ledger`, or all three when they name the same Payment Route. */
+export type PaymentRouteMatchInput = {
+  /** The FRAGMENT ID of the Payment Route. */
+  id?: InputMaybe<Scalars["ID"]["input"]>;
+  /** The IK passed to `createPaymentRoute`. Required if you have not provided `id`. */
+  ik?: InputMaybe<Scalars["SafeString"]["input"]>;
+  /** The Ledger the Payment Route belongs to. Required if you have not provided `id`. */
+  ledger?: InputMaybe<LedgerMatchInput>;
+};
+
+/** Status of a Payment Route. */
+export enum PaymentRouteStatus {
+  Active = "active",
+  Failed = "failed",
+  Processing = "processing",
+}
+
+/** A tag on a Payment Route. */
+export type PaymentRouteTag = {
+  __typename?: "PaymentRouteTag";
+  /** The key of this tag. */
+  key: Scalars["SafeString"]["output"];
+  /** The value associated with this tag's key. */
+  value: Scalars["SafeString"]["output"];
+};
+
 /** The Payment settled. */
 export type PaymentSettledEvent = PaymentEvent & {
   __typename?: "PaymentSettledEvent";
   /** The ID of this Payment event. */
   id: Scalars["ID"]["output"];
-  /** The `settled` Ledger Entry. */
+  /** The `settled` Ledger Entry, or for a received Payment, the Payment Route's `unreconciled` Ledger Entry. */
   ledgerEntry: LedgerEntry;
   /** When this event occurred. */
   occurredAt: Scalars["DateTime"]["output"];
-  /** The status of the Payment after this event. Always `settled`. */
+  /** The status of the Payment after this event: `settled` for a Payment you created, `unreconciled` for a received Payment. */
   paymentStatus: PaymentStatus;
   /**
    * The status of the Payment after this event.
@@ -3531,7 +3799,10 @@ export enum PaymentStatus {
   Accepted = "accepted",
   NeedsPaymentMethod = "needs_payment_method",
   Processing = "processing",
+  Reconciled = "reconciled",
+  Returned = "returned",
   Settled = "settled",
+  Unreconciled = "unreconciled",
 }
 
 /** Filters a result set by Payment status. */
@@ -3624,14 +3895,18 @@ export type Query = {
   links: LinksConnection;
   /** Get a single Payment by its ID or Idempotency Key in a Ledger. */
   payment?: Maybe<Payment>;
-  /** Get a Payment Method saved for a User. */
-  paymentMethod?: Maybe<CardPaymentMethod>;
+  /** Get a saved card or bank account. */
+  paymentMethod?: Maybe<BankAccountPaymentMethod | CardPaymentMethod>;
   /** Get a Payment Method Setup. */
   paymentMethodSetup: PaymentMethodSetup;
-  /** List the Payment Methods a User saved in a Ledger, newest first. Deleted Payment Methods are not listed. */
+  /** List the Payment Methods saved in a Ledger for one owner, newest first. Deleted Payment Methods are not listed. */
   paymentMethods: PaymentMethodsConnection;
+  /** Get a single Payment Route by its ID or Idempotency Key in a Ledger. */
+  paymentRoute?: Maybe<PaymentRoute>;
   /** Get a Schema by key. */
   schema?: Maybe<Schema>;
+  /** Retrieve the Schema Drafts of a Schema, newest first. Use `first: 1` for the newest. */
+  schemaDrafts: SchemaDraftsConnection;
   /** Retrieve all of the Schemas in the workspace. */
   schemas: SchemaConnection;
   /** Get a Tx by ID */
@@ -3729,7 +4004,21 @@ export type QueryPaymentMethodsArgs = {
 };
 
 /** View the API guide [here](https://fragment.dev/api-reference/api-queries) */
+export type QueryPaymentRouteArgs = {
+  paymentRoute: PaymentRouteMatchInput;
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-queries) */
 export type QuerySchemaArgs = {
+  schema: SchemaMatchInput;
+};
+
+/** View the API guide [here](https://fragment.dev/api-reference/api-queries) */
+export type QuerySchemaDraftsArgs = {
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  first?: InputMaybe<Scalars["Int"]["input"]>;
+  last?: InputMaybe<Scalars["Int"]["input"]>;
   schema: SchemaMatchInput;
 };
 
@@ -3771,6 +4060,26 @@ export enum ReadBalancesConsistencyMode {
   /** Every balance is read from one snapshot, so a Ledger Entry in flight between two of the Ledger Accounts is either in all of them or in none. Every Ledger Account must have `totalBalanceUpdates` set to `strong` in its `consistencyConfig`. */
   Transactional = "transactional",
 }
+
+export type ReconcilePaymentResponse =
+  | BadRequestError
+  | InternalError
+  | ReconcilePaymentResult;
+
+/** The reconciled Payment and the Ledger Entries of its reconciliation. */
+export type ReconcilePaymentResult = {
+  __typename?: "ReconcilePaymentResult";
+  /** Whether an earlier call already reconciled this Payment with the same Payment Type, version and parameters. */
+  isIkReplay: Scalars["Boolean"]["output"];
+  /** The Payment Type's `reconciled` Ledger Entry. */
+  newLedgerEntry: LedgerEntry;
+  /** The reconciled Payment. */
+  payment: Payment;
+  /** The Payment Route's `unreconciled` Ledger Entry, which the reconciliation reversed. */
+  reversedLedgerEntry: LedgerEntry;
+  /** The Ledger Entry posted to reverse the `unreconciled` Ledger Entry. */
+  reversingLedgerEntry: LedgerEntry;
+};
 
 export type ReconcileTxResponse =
   | BadRequestError
@@ -3831,7 +4140,7 @@ export type RetryPaymentResponse =
 export type RetryPaymentResult = {
   __typename?: "RetryPaymentResult";
   /** The attempt this `attemptIk` started. Its outcome events name it. */
-  attempt: SavedPaymentMethodPaymentAttempt;
+  attempt: AchPayoutAttempt | CheckoutPaymentAttempt | SavedCardPaymentAttempt;
   /** Whether an earlier call with the same `attemptIk` started this attempt. */
   isIkReplay: Scalars["Boolean"]["output"];
   /** The retried Payment. */
@@ -3853,9 +4162,28 @@ export type ReverseLedgerEntryResult = {
   reversingLedgerEntry: LedgerEntry;
 };
 
-/** An attempt that charged a saved Payment Method. */
-export type SavedPaymentMethodPaymentAttempt = PaymentAttempt & {
-  __typename?: "SavedPaymentMethodPaymentAttempt";
+/** The Schema Draft to save. */
+export type SaveSchemaDraftInput = {
+  /** The Schema to save as a Schema Draft. The format is the same JSON format as `storeSchema`. It does not need to be a valid Schema. */
+  json: Scalars["JSON"]["input"];
+  /** The deployed Schema version from which the draft was edited. Omit when unknown. */
+  sourceDeploymentVersion?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
+export type SaveSchemaDraftResponse =
+  | BadRequestError
+  | InternalError
+  | SaveSchemaDraftResult;
+
+export type SaveSchemaDraftResult = {
+  __typename?: "SaveSchemaDraftResult";
+  /** The Schema Draft that was saved. */
+  draft: SchemaDraft;
+};
+
+/** An attempt that charged a saved card. */
+export type SavedCardPaymentAttempt = PaymentAttempt & {
+  __typename?: "SavedCardPaymentAttempt";
   /** The ID of this Payment attempt. */
   id: Scalars["ID"]["output"];
   /** The status of this Payment attempt. */
@@ -3893,12 +4221,6 @@ export enum SceneEventType {
   Payment = "payment",
 }
 
-/** EXPERIMENTAL: Funds earmarked within an entity. */
-export type SceneFlowAccountInput = {
-  amount: Scalars["String"]["input"];
-  key: Scalars["SafeString"]["input"];
-};
-
 /** EXPERIMENTAL: The currency of a flow step. */
 export type SceneFlowCurrencyInput = {
   code: CurrencyCode;
@@ -3907,35 +4229,29 @@ export type SceneFlowCurrencyInput = {
 
 /** EXPERIMENTAL: An entity, or one named account inside an entity. */
 export type SceneFlowEndpointInput = {
-  /** A named account of the entity, from a split or an earlier transfer. */
+  /** A named flow account. Required at both ends of a transfer within one entity; optional for transfers between entities. */
   account?: InputMaybe<Scalars["SafeString"]["input"]>;
   /** The entity key. */
   entity: Scalars["SafeString"]["input"];
 };
 
-/** EXPERIMENTAL: One flow step. `transfer` steps use `from`, `to`, `amount` and `currency`. `split` steps use `entity`, `currency` and `accounts`. */
+/** EXPERIMENTAL: A transfer between entities or accounts within one entity. */
 export type SceneFlowStepInput = {
-  /** The named accounts of a split. */
-  accounts?: InputMaybe<Array<SceneFlowAccountInput>>;
   /** Nonnegative integer minor units or a scenario parameter reference. */
-  amount?: InputMaybe<Scalars["String"]["input"]>;
+  amount: Scalars["String"]["input"];
   /** The currency of the displayed amounts. */
   currency: SceneFlowCurrencyInput;
-  /** The entity whose funds a split partitions. */
-  entity?: InputMaybe<Scalars["SafeString"]["input"]>;
   /** The source of a transfer. */
-  from?: InputMaybe<SceneFlowEndpointInput>;
+  from: SceneFlowEndpointInput;
   /** The destination of a transfer. */
-  to?: InputMaybe<SceneFlowEndpointInput>;
+  to: SceneFlowEndpointInput;
   /** The kind of step. */
   type: SceneFlowStepKind;
 };
 
 /** EXPERIMENTAL: The kind of a flow step. */
 export enum SceneFlowStepKind {
-  /** Partitions an entity's unallocated funds into named accounts without changing its total. */
-  Split = "split",
-  /** Moves funds between two connected entities. */
+  /** Moves funds between entities or accounts within one entity. */
   Transfer = "transfer",
 }
 
@@ -4071,6 +4387,51 @@ export type SchemaCurrencyMatchInput = {
   code: Scalars["ParameterizedString"]["input"];
   /** The ID for a custom currency. This is specified when creating the custom currency using the [createCustomCurrency](https://fragment.dev/api-reference/api-mutations#createcustomcurrency) mutation. */
   customCurrencyId?: InputMaybe<Scalars["ParameterizedString"]["input"]>;
+};
+
+/** A backup of a Schema as it was in the Schema Designer. A Schema Draft does not need to be a valid Schema. */
+export type SchemaDraft = {
+  __typename?: "SchemaDraft";
+  /** The principal that saved the Schema Draft. */
+  author: SchemaDraftAuthor;
+  /** When the Schema Draft was saved. */
+  created: Scalars["DateTime"]["output"];
+  /** The FRAGMENT ID of the Schema Draft. It encodes the Schema key, the time the Schema Draft was saved and a random identifier. */
+  id: Scalars["ID"]["output"];
+  /** The Schema in the Schema Draft, as JSON in the same format as `storeSchema`. It does not need to be a valid Schema. `null` when the Schema Draft cannot be shown as a Schema. */
+  json?: Maybe<Scalars["JSON"]["output"]>;
+  /** The key of the Schema this Schema Draft is a backup of. */
+  schemaKey: Scalars["SafeString"]["output"];
+};
+
+/** The principal that saved a Schema Draft. */
+export type SchemaDraftAuthor = {
+  __typename?: "SchemaDraftAuthor";
+  /** The identifier of the principal, as given by `type`. */
+  id: Scalars["String"]["output"];
+  /** The kind of principal that saved the Schema Draft. */
+  type: SchemaDraftAuthorType;
+};
+
+/** The kind of principal that saved a Schema Draft. */
+export enum SchemaDraftAuthorType {
+  /** An API client. `id` is the API client ID. */
+  ApiClient = "api_client",
+  /** An email address recorded before authors were typed. `id` is the email address. */
+  Email = "email",
+  /** An MCP client. `id` is the MCP client ID. */
+  McpClient = "mcp_client",
+  /** A Workspace user. `id` is the user ID. */
+  RequestUser = "request_user",
+}
+
+/** A paginated list of Schema Drafts of a Schema. */
+export type SchemaDraftsConnection = {
+  __typename?: "SchemaDraftsConnection";
+  /** The current page of results. Newest Schema Draft first. */
+  nodes: Array<SchemaDraft>;
+  /** Pagination info for this list. */
+  pageInfo: PageInfo;
 };
 
 export type SchemaExternalAccountMatchInput = {
@@ -4368,29 +4729,33 @@ export enum SchemaPaymentAccountingEventKey {
  */
 export type SchemaPaymentAccountingInput = {
   /** Posted when the fee for contesting a chargeback is collected. */
-  chargeback_countered: SchemaPaymentEntryInput;
+  chargeback_countered?: InputMaybe<SchemaPaymentEntryInput>;
   /** Posted when funds withdrawn for a chargeback are returned. */
-  chargeback_reversed: SchemaPaymentEntryInput;
+  chargeback_reversed?: InputMaybe<SchemaPaymentEntryInput>;
   /**
    * Posted when a chargeback opens, withdrawing the disputed amount and the dispute fee.
-   * createPayment requires the parameters the three chargeback entries use.
+   * Every payin Payment Type must define all three chargeback entries, and a payout cannot define them. createPayment requires the parameters they use.
    */
-  chargeback_settled: SchemaPaymentEntryInput;
-  /** Posted when an attempt ends without moving funds: a declined card charge or a refused payout. */
+  chargeback_settled?: InputMaybe<SchemaPaymentEntryInput>;
+  /** Posted when an attempt ends without moving funds: a declined card charge or a refused payout. Required on a payout. Optional on a payin, where a Payment Type that defines it must also define `initiated`. */
   failed?: InputMaybe<SchemaPaymentEntryInput>;
-  /** Posted when a payment attempt is started. Optional. */
+  /** Posted when a payment attempt is started. Required on a payout. Optional on a payin, where a Payment Type that defines it must also define `failed`. */
   initiated?: InputMaybe<SchemaPaymentEntryInput>;
-  /** Posted when an initiated refund fails. Optional. */
+  /** Posted when a received payment is reconciled to this Payment Type. Required on a received Payment Type. No other Payment Type can define it. */
+  reconciled?: InputMaybe<SchemaPaymentEntryInput>;
+  /** Posted when an initiated refund fails. Optional. A payout cannot define it. */
   refund_failed?: InputMaybe<SchemaPaymentEntryInput>;
-  /** Posted when a refund of the settled payment is initiated. Optional. */
+  /** Posted when a refund of the settled payment is initiated. Optional. A payout cannot define it. */
   refund_initiated?: InputMaybe<SchemaPaymentEntryInput>;
-  /** Posted when the payment settles. Every Payment Type must define it. */
-  settled: SchemaPaymentEntryInput;
+  /** Posted when the bank sends back a settled payout, or when a reconciled received payment goes back to its sender. Required on a payout and on a received Payment Type. A payin that is not received cannot define it. */
+  returned?: InputMaybe<SchemaPaymentEntryInput>;
+  /** Posted when the payment settles. Required on a payin, optional on a payout. A received Payment Type cannot define it. */
+  settled?: InputMaybe<SchemaPaymentEntryInput>;
 };
 
 /** The Ledger Entry a Payment Type posts on a payment lifecycle event. */
 export type SchemaPaymentEntryInput = {
-  /** Conditions that must be satisfied to post this payment entry. Only the initiated entry accepts conditions. */
+  /** Conditions that must be satisfied to post this payment entry. Only the initiated entry accepts conditions. On a payout, a condition on the Payment Account is refused. */
   conditions?: InputMaybe<Array<SchemaLedgerEntryConditionInput>>;
   /** Human-readable description of the payment entry. */
   description?: InputMaybe<Scalars["ParameterizedString"]["input"]>;
@@ -4432,14 +4797,21 @@ export type SchemaPaymentLineInput = {
 export type SchemaPaymentTypeDetailsInput = {
   /**
    * The amount requested for the payment, as a parameterized expression filled
-   * from createPayment parameters.
+   * from createPayment parameters. Required unless `origin` is `received`.
+   * A `received` Payment Type cannot set it, because the sender sets the amount.
    */
-  amount: Scalars["ParameterizedString"]["input"];
+  amount?: InputMaybe<Scalars["ParameterizedString"]["input"]>;
   /** The direction the payment moves money. */
   direction: SchemaPaymentTypeDirection;
   /**
+   * Who starts the payment. Defaults to `originated`.
+   * A `received` Payment Type must have direction `payin` and rails `[ach]`.
+   */
+  origin?: InputMaybe<SchemaPaymentTypeOrigin>;
+  /**
    * The payment networks the payment moves money over. List exactly one.
-   * Defaults to `[card]`. A `payin` Payment Type accepts only `card`.
+   * Defaults to `[card]` on a `payin` and `[ach]` on a `payout`.
+   * A `payin` accepts only `card`, unless its `origin` is `received`, which accepts only `ach`.
    */
   rails?: InputMaybe<Array<SchemaPaymentTypeRail>>;
   /** Key value pairs on a Payment, inherited by its Ledger Entries */
@@ -4474,6 +4846,14 @@ export type SchemaPaymentTypeInput = {
   typeVersion: Scalars["Int"]["input"];
 };
 
+/** Who starts the payments of a Payment Type. */
+export enum SchemaPaymentTypeOrigin {
+  /** You start the payment with createPayment. */
+  Originated = "originated",
+  /** A third party starts the payment by sending to a Payment Route. */
+  Received = "received",
+}
+
 /** A payment network a Payment Type moves money over. */
 export enum SchemaPaymentTypeRail {
   /** The ACH network. */
@@ -4488,9 +4868,11 @@ export enum SchemaPaymentTypeStatus {
   Active = "active",
 }
 
-/** The Payment Types in your Schema. */
+/** The Payment Types and Route Types in your Schema. */
 export type SchemaPaymentsInput = {
-  /** A list of Payment Type definitions. */
+  /** A list of Route Type definitions. */
+  routeTypes?: InputMaybe<Array<SchemaRouteTypeInput>>;
+  /** A list of Payment Type definitions. It can be empty when the Schema defines a Route Type. */
   types: Array<SchemaPaymentTypeInput>;
 };
 
@@ -4502,6 +4884,64 @@ export type SchemaRepeatedConfigInput = {
   /** The key of the array parameter whose elements expand this line or condition. */
   key: Scalars["SafeString"]["input"];
 };
+
+/**
+ * The Ledger Entries a Route Type posts for a received Payment before a
+ * Payment Type is chosen for it. A Route Type defines all four, and none
+ * can have conditions.
+ */
+export type SchemaRouteAccountingInput = {
+  /** Posted when received funds go back to the sender before the Payment is reconciled. */
+  returned_payin: SchemaPaymentEntryInput;
+  /** Posted when pulled funds come back before the Payment is reconciled. */
+  returned_payout: SchemaPaymentEntryInput;
+  /** Posted when received funds become available. */
+  unreconciled_payin: SchemaPaymentEntryInput;
+  /** Posted when a third party pulls funds. */
+  unreconciled_payout: SchemaPaymentEntryInput;
+};
+
+/** The movements a Payment Route accepts. */
+export enum SchemaRouteTypeDirection {
+  /** Payins, where a third party sends money, and payouts, where a third party pulls money. */
+  Both = "both",
+}
+
+/**
+ * A Route Type in a Schema. All Route Types defined in a
+ * Schema must have a unique `type` and `typeVersion` pair.
+ */
+export type SchemaRouteTypeInput = {
+  /** The Ledger Entries posted for a received Payment before it is reconciled. */
+  accounting: SchemaRouteAccountingInput;
+  /** The movements a Payment Route accepts. */
+  direction: SchemaRouteTypeDirection;
+  /** The kind of receiving instrument a Payment Route provisions. */
+  routeType: SchemaRouteTypeInstrument;
+  /** The status of this Route Type. */
+  status: SchemaRouteTypeStatus;
+  /** Key value pairs on a Payment Route, filled from the parameters it is created with. */
+  tags?: InputMaybe<Array<SchemaLedgerEntryTagInput>>;
+  /**
+   * The type of this Route Type. This is a stable, unique identifier for it.
+   * Uniqueness is enforced at the Schema level.
+   */
+  type: Scalars["SafeString"]["input"];
+  /** The version of the Route Type. */
+  typeVersion: Scalars["Int"]["input"];
+};
+
+/** The kind of receiving instrument a Payment Route provisions. */
+export enum SchemaRouteTypeInstrument {
+  /** A bank account number that receives ACH payments. */
+  BankAccount = "bank_account",
+}
+
+/** The status of a Route Type. */
+export enum SchemaRouteTypeStatus {
+  /** The Route Type is active. */
+  Active = "active",
+}
 
 /**
  * Identifies a system-owned line in a payment entry. The amounts of system
@@ -4522,6 +4962,8 @@ export enum SchemaSystemLineKind {
   PaymentFeeLine = "payment_fee_line",
   /** The line restoring the Fragment fee to the Payment Account when a payout fails. */
   PaymentFeeReversalLine = "payment_fee_reversal_line",
+  /** The line carrying the returned amount of a received pay-in, posted to the Payment Account. */
+  PaymentPayinReturnLine = "payment_payin_return_line",
   /** The line removing the payout amount from the Payment Account when a payout is initiated. */
   PaymentPayoutLine = "payment_payout_line",
   /** The line restoring the payout return amount to the Payment Account when a payout is returned. */
@@ -4569,6 +5011,48 @@ export type SchemaVersionConnection = {
   /** Pagination info for this list. */
   pageInfo: PageInfo;
 };
+
+/** The ACH credit to simulate. */
+export type SimulatePaymentAchCreditInput = {
+  /** The amount of the credit, in whole cents. */
+  amount: Scalars["Int96"]["input"];
+  /** The currency of the credit. */
+  currency: PaymentCurrencyCode;
+  /** The Payment Route that receives the credit. It must be `active`. */
+  paymentRoute: PaymentRouteMatchInput;
+  /** The statement descriptor the sender attaches to the credit, such as a remittance reference. */
+  statementDescriptor?: InputMaybe<Scalars["String"]["input"]>;
+};
+
+/** The ACH movement to simulate. */
+export type SimulatePaymentAchInput = {
+  /** A credit arriving on a Payment Route. */
+  credit: SimulatePaymentAchCreditInput;
+};
+
+/** The Payment to simulate. */
+export type SimulatePaymentInput = {
+  /** A movement over the ACH network. */
+  ach: SimulatePaymentAchInput;
+};
+
+export type SimulatePaymentResponse =
+  | BadRequestError
+  | InternalError
+  | SimulatePaymentResult;
+
+/** The submitted simulation. It names no Payment: the Payment is created when the funds arrive, and the `payment.received` webhook carries its ID. */
+export type SimulatePaymentResult = {
+  __typename?: "SimulatePaymentResult";
+  /** The outcome of submitting the simulation. */
+  status: SimulatePaymentStatus;
+};
+
+/** The outcome of submitting a simulated Payment. */
+export enum SimulatePaymentStatus {
+  /** The payment provider accepted the simulation. The Payment is created when the funds arrive. */
+  Success = "success",
+}
 
 /** Returned by the [storeSchema](https://fragment.dev/api-reference/api-mutations#storeschema) mutation. */
 export type StoreSchemaResponse =
@@ -6428,11 +6912,22 @@ export type RetryPaymentMutation = {
     | {
         __typename: "RetryPaymentResult";
         isIkReplay: boolean;
-        attempt: {
-          __typename?: "SavedPaymentMethodPaymentAttempt";
-          id: string;
-          status: PaymentAttemptStatus;
-        };
+        attempt:
+          | {
+              __typename?: "AchPayoutAttempt";
+              id: string;
+              status: PaymentAttemptStatus;
+            }
+          | {
+              __typename?: "CheckoutPaymentAttempt";
+              id: string;
+              status: PaymentAttemptStatus;
+            }
+          | {
+              __typename?: "SavedCardPaymentAttempt";
+              id: string;
+              status: PaymentAttemptStatus;
+            };
         payment: {
           __typename?: "Payment";
           id: string;
@@ -6625,15 +7120,58 @@ export type ListPaymentMethodsQuery = {
   __typename?: "Query";
   paymentMethods: {
     __typename?: "PaymentMethodsConnection";
-    nodes: Array<{
-      __typename: "CardPaymentMethod";
-      brand: string;
-      last4: string;
-      expiryMonth: number;
-      expiryYear: number;
-      id: string;
-      created: string;
-    }>;
+    nodes: Array<
+      | { __typename: "BankAccountPaymentMethod"; id: string; created: string }
+      | {
+          __typename: "CardPaymentMethod";
+          brand: string;
+          last4: string;
+          expiryMonth: number;
+          expiryYear: number;
+          id: string;
+          created: string;
+        }
+    >;
+    pageInfo: {
+      __typename?: "PageInfo";
+      hasNextPage: boolean;
+      endCursor?: string | null;
+      hasPreviousPage: boolean;
+      startCursor?: string | null;
+    };
+  };
+};
+
+export type ListPaymentMethodsByOwnerQueryVariables = Exact<{
+  owner: OwnerFilter;
+  after?: InputMaybe<Scalars["String"]["input"]>;
+  first?: InputMaybe<Scalars["Int"]["input"]>;
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  last?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type ListPaymentMethodsByOwnerQuery = {
+  __typename?: "Query";
+  paymentMethods: {
+    __typename?: "PaymentMethodsConnection";
+    nodes: Array<
+      | {
+          __typename: "BankAccountPaymentMethod";
+          bankName?: string | null;
+          last4: string;
+          id: string;
+          created: string;
+        }
+      | {
+          __typename: "CardPaymentMethod";
+          brand: string;
+          last4: string;
+          expiryMonth: number;
+          expiryYear: number;
+          id: string;
+          created: string;
+        }
+    >;
     pageInfo: {
       __typename?: "PageInfo";
       hasNextPage: boolean;
@@ -6650,15 +7188,24 @@ export type GetPaymentMethodQueryVariables = Exact<{
 
 export type GetPaymentMethodQuery = {
   __typename?: "Query";
-  paymentMethod?: {
-    __typename: "CardPaymentMethod";
-    brand: string;
-    last4: string;
-    expiryMonth: number;
-    expiryYear: number;
-    id: string;
-    created: string;
-  } | null;
+  paymentMethod?:
+    | {
+        __typename: "BankAccountPaymentMethod";
+        bankName?: string | null;
+        last4: string;
+        id: string;
+        created: string;
+      }
+    | {
+        __typename: "CardPaymentMethod";
+        brand: string;
+        last4: string;
+        expiryMonth: number;
+        expiryYear: number;
+        id: string;
+        created: string;
+      }
+    | null;
 };
 
 export type DeletePaymentMethodMutationVariables = Exact<{
@@ -6713,15 +7260,22 @@ export type CreatePaymentMethodSetupMutation = {
             __typename?: "PaymentCurrency";
             code: PaymentCurrencyCode;
           };
-          paymentMethod?: {
-            __typename: "CardPaymentMethod";
-            brand: string;
-            last4: string;
-            expiryMonth: number;
-            expiryYear: number;
-            id: string;
-            created: string;
-          } | null;
+          paymentMethod?:
+            | {
+                __typename: "BankAccountPaymentMethod";
+                id: string;
+                created: string;
+              }
+            | {
+                __typename: "CardPaymentMethod";
+                brand: string;
+                last4: string;
+                expiryMonth: number;
+                expiryYear: number;
+                id: string;
+                created: string;
+              }
+            | null;
         };
       }
     | {
@@ -6748,16 +7302,208 @@ export type GetPaymentMethodSetupQuery = {
     mode: PaymentMode;
     created: string;
     currency: { __typename?: "PaymentCurrency"; code: PaymentCurrencyCode };
-    paymentMethod?: {
-      __typename: "CardPaymentMethod";
-      brand: string;
-      last4: string;
-      expiryMonth: number;
-      expiryYear: number;
-      id: string;
-      created: string;
-    } | null;
+    paymentMethod?:
+      | { __typename: "BankAccountPaymentMethod"; id: string; created: string }
+      | {
+          __typename: "CardPaymentMethod";
+          brand: string;
+          last4: string;
+          expiryMonth: number;
+          expiryYear: number;
+          id: string;
+          created: string;
+        }
+      | null;
   };
+};
+
+export type CreatePaymentRouteMutationVariables = Exact<{
+  ik: Scalars["SafeString"]["input"];
+  ledger: LedgerMatchInput;
+  paymentRoute: CreatePaymentRouteInput;
+}>;
+
+export type CreatePaymentRouteMutation = {
+  __typename?: "Mutation";
+  createPaymentRoute:
+    | {
+        __typename: "BadRequestError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      }
+    | {
+        __typename: "CreatePaymentRouteResult";
+        isIkReplay: boolean;
+        paymentRoute: {
+          __typename?: "PaymentRoute";
+          id: string;
+          ik: string;
+          status: PaymentRouteStatus;
+          type: string;
+          typeVersion: number;
+          parameters: Record<string, unknown>;
+          created: string;
+          tags: Array<{
+            __typename?: "PaymentRouteTag";
+            key: string;
+            value: string;
+          }>;
+        };
+      }
+    | {
+        __typename: "InternalError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      };
+};
+
+export type GetPaymentRouteQueryVariables = Exact<{
+  paymentRoute: PaymentRouteMatchInput;
+}>;
+
+export type GetPaymentRouteQuery = {
+  __typename?: "Query";
+  paymentRoute?: {
+    __typename?: "PaymentRoute";
+    id: string;
+    ik: string;
+    status: PaymentRouteStatus;
+    type: string;
+    typeVersion: number;
+    parameters: Record<string, unknown>;
+    created: string;
+    tags: Array<{ __typename?: "PaymentRouteTag"; key: string; value: string }>;
+    achReceivingDetails?: {
+      __typename?: "PaymentRouteAchReceivingDetails";
+      accountNumber: string;
+      routingNumber: string;
+      bankName?: string | null;
+    } | null;
+  } | null;
+};
+
+export type SimulatePaymentMutationVariables = Exact<{
+  ik: Scalars["SafeString"]["input"];
+  payment: SimulatePaymentInput;
+}>;
+
+export type SimulatePaymentMutation = {
+  __typename?: "Mutation";
+  simulatePayment:
+    | {
+        __typename: "BadRequestError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      }
+    | {
+        __typename: "InternalError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      }
+    | { __typename: "SimulatePaymentResult"; status: SimulatePaymentStatus };
+};
+
+export type ReconcilePaymentMutationVariables = Exact<{
+  payment: PaymentMatchInput;
+  paymentType: Scalars["SafeString"]["input"];
+  typeVersion: Scalars["Int"]["input"];
+  parameters?: InputMaybe<Scalars["JSON"]["input"]>;
+}>;
+
+export type ReconcilePaymentMutation = {
+  __typename?: "Mutation";
+  reconcilePayment:
+    | {
+        __typename: "BadRequestError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      }
+    | {
+        __typename: "InternalError";
+        code: string;
+        message: string;
+        retryable: boolean;
+      }
+    | {
+        __typename: "ReconcilePaymentResult";
+        isIkReplay: boolean;
+        payment: {
+          __typename?: "Payment";
+          id: string;
+          ik: string;
+          status: PaymentStatus;
+          type: string;
+          typeVersion: number;
+          amount: string;
+          rail: PaymentRail;
+          currency: {
+            __typename?: "PaymentCurrency";
+            code: PaymentCurrencyCode;
+          };
+        };
+        newLedgerEntry: {
+          __typename?: "LedgerEntry";
+          ik: string;
+          id: string;
+          created: string;
+          posted: string;
+          type?: string | null;
+          description?: string | null;
+          hidden: boolean;
+          lines: {
+            __typename?: "LedgerLinesConnection";
+            nodes: Array<{
+              __typename?: "LedgerLine";
+              id: string;
+              amount: string;
+              account: { __typename?: "LedgerAccount"; path: string };
+            }>;
+          };
+        };
+        reversedLedgerEntry: {
+          __typename?: "LedgerEntry";
+          ik: string;
+          id: string;
+          created: string;
+          posted: string;
+          type?: string | null;
+          description?: string | null;
+          hidden: boolean;
+          lines: {
+            __typename?: "LedgerLinesConnection";
+            nodes: Array<{
+              __typename?: "LedgerLine";
+              id: string;
+              amount: string;
+              account: { __typename?: "LedgerAccount"; path: string };
+            }>;
+          };
+        };
+        reversingLedgerEntry: {
+          __typename?: "LedgerEntry";
+          ik: string;
+          id: string;
+          created: string;
+          posted: string;
+          type?: string | null;
+          description?: string | null;
+          hidden: boolean;
+          lines: {
+            __typename?: "LedgerLinesConnection";
+            nodes: Array<{
+              __typename?: "LedgerLine";
+              id: string;
+              amount: string;
+              account: { __typename?: "LedgerAccount"; path: string };
+            }>;
+          };
+        };
+      };
 };
 
 export type CreateWebhookSubscriptionMutationVariables = Exact<{
@@ -8466,7 +9212,9 @@ export const ListPaymentMethodsDocument = gql`
   ) {
     paymentMethods(
       filter: {
-        user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        owner: {
+          user: { email: { equalTo: $email }, ledger: { ik: $ledgerIk } }
+        }
       }
       after: $after
       first: $first
@@ -8493,6 +9241,45 @@ export const ListPaymentMethodsDocument = gql`
     }
   }
 `;
+export const ListPaymentMethodsByOwnerDocument = gql`
+  query listPaymentMethodsByOwner(
+    $owner: OwnerFilter!
+    $after: String
+    $first: Int
+    $before: String
+    $last: Int
+  ) {
+    paymentMethods(
+      filter: { owner: $owner }
+      after: $after
+      first: $first
+      before: $before
+      last: $last
+    ) {
+      nodes {
+        __typename
+        id
+        created
+        ... on CardPaymentMethod {
+          brand
+          last4
+          expiryMonth
+          expiryYear
+        }
+        ... on BankAccountPaymentMethod {
+          bankName
+          last4
+        }
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+        hasPreviousPage
+        startCursor
+      }
+    }
+  }
+`;
 export const GetPaymentMethodDocument = gql`
   query getPaymentMethod($id: ID!) {
     paymentMethod(paymentMethod: { id: $id }) {
@@ -8504,6 +9291,10 @@ export const GetPaymentMethodDocument = gql`
         last4
         expiryMonth
         expiryYear
+      }
+      ... on BankAccountPaymentMethod {
+        bankName
+        last4
       }
     }
   }
@@ -8602,6 +9393,181 @@ export const GetPaymentMethodSetupDocument = gql`
           expiryMonth
           expiryYear
         }
+      }
+    }
+  }
+`;
+export const CreatePaymentRouteDocument = gql`
+  mutation createPaymentRoute(
+    $ik: SafeString!
+    $ledger: LedgerMatchInput!
+    $paymentRoute: CreatePaymentRouteInput!
+  ) {
+    createPaymentRoute(ik: $ik, ledger: $ledger, paymentRoute: $paymentRoute) {
+      __typename
+      ... on CreatePaymentRouteResult {
+        isIkReplay
+        paymentRoute {
+          id
+          ik
+          status
+          type
+          typeVersion
+          parameters
+          created
+          tags {
+            key
+            value
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+export const GetPaymentRouteDocument = gql`
+  query getPaymentRoute($paymentRoute: PaymentRouteMatchInput!) {
+    paymentRoute(paymentRoute: $paymentRoute) {
+      id
+      ik
+      status
+      type
+      typeVersion
+      parameters
+      created
+      tags {
+        key
+        value
+      }
+      achReceivingDetails {
+        accountNumber
+        routingNumber
+        bankName
+      }
+    }
+  }
+`;
+export const SimulatePaymentDocument = gql`
+  mutation simulatePayment($ik: SafeString!, $payment: SimulatePaymentInput!) {
+    simulatePayment(ik: $ik, payment: $payment) {
+      __typename
+      ... on SimulatePaymentResult {
+        status
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
+      }
+    }
+  }
+`;
+export const ReconcilePaymentDocument = gql`
+  mutation reconcilePayment(
+    $payment: PaymentMatchInput!
+    $paymentType: SafeString!
+    $typeVersion: Int!
+    $parameters: JSON
+  ) {
+    reconcilePayment(
+      payment: $payment
+      paymentType: $paymentType
+      typeVersion: $typeVersion
+      parameters: $parameters
+    ) {
+      __typename
+      ... on ReconcilePaymentResult {
+        isIkReplay
+        payment {
+          id
+          ik
+          status
+          type
+          typeVersion
+          amount
+          currency {
+            code
+          }
+          rail
+        }
+        newLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversedLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+        reversingLedgerEntry {
+          ik
+          id
+          created
+          posted
+          type
+          description
+          hidden
+          lines {
+            nodes {
+              id
+              amount
+              account {
+                path
+              }
+            }
+          }
+        }
+      }
+      ... on BadRequestError {
+        code
+        message
+        retryable
+      }
+      ... on InternalError {
+        code
+        message
+        retryable
       }
     }
   }
@@ -9351,6 +10317,22 @@ export function getSdk(
         variables,
       );
     },
+    listPaymentMethodsByOwner(
+      variables: ListPaymentMethodsByOwnerQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders,
+    ): Promise<ListPaymentMethodsByOwnerQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<ListPaymentMethodsByOwnerQuery>(
+            ListPaymentMethodsByOwnerDocument,
+            variables,
+            { ...requestHeaders, ...wrappedRequestHeaders },
+          ),
+        "listPaymentMethodsByOwner",
+        "query",
+        variables,
+      );
+    },
     getPaymentMethod(
       variables: GetPaymentMethodQueryVariables,
       requestHeaders?: GraphQLClientRequestHeaders,
@@ -9412,6 +10394,70 @@ export function getSdk(
           ),
         "getPaymentMethodSetup",
         "query",
+        variables,
+      );
+    },
+    createPaymentRoute(
+      variables: CreatePaymentRouteMutationVariables,
+      requestHeaders?: GraphQLClientRequestHeaders,
+    ): Promise<CreatePaymentRouteMutation> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<CreatePaymentRouteMutation>(
+            CreatePaymentRouteDocument,
+            variables,
+            { ...requestHeaders, ...wrappedRequestHeaders },
+          ),
+        "createPaymentRoute",
+        "mutation",
+        variables,
+      );
+    },
+    getPaymentRoute(
+      variables: GetPaymentRouteQueryVariables,
+      requestHeaders?: GraphQLClientRequestHeaders,
+    ): Promise<GetPaymentRouteQuery> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<GetPaymentRouteQuery>(
+            GetPaymentRouteDocument,
+            variables,
+            { ...requestHeaders, ...wrappedRequestHeaders },
+          ),
+        "getPaymentRoute",
+        "query",
+        variables,
+      );
+    },
+    simulatePayment(
+      variables: SimulatePaymentMutationVariables,
+      requestHeaders?: GraphQLClientRequestHeaders,
+    ): Promise<SimulatePaymentMutation> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<SimulatePaymentMutation>(
+            SimulatePaymentDocument,
+            variables,
+            { ...requestHeaders, ...wrappedRequestHeaders },
+          ),
+        "simulatePayment",
+        "mutation",
+        variables,
+      );
+    },
+    reconcilePayment(
+      variables: ReconcilePaymentMutationVariables,
+      requestHeaders?: GraphQLClientRequestHeaders,
+    ): Promise<ReconcilePaymentMutation> {
+      return withWrapper(
+        (wrappedRequestHeaders) =>
+          client.request<ReconcilePaymentMutation>(
+            ReconcilePaymentDocument,
+            variables,
+            { ...requestHeaders, ...wrappedRequestHeaders },
+          ),
+        "reconcilePayment",
+        "mutation",
         variables,
       );
     },

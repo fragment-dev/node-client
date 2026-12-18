@@ -1,0 +1,18 @@
+{
+  "id": "source-event-one",
+  "type": "payment.reconciled",
+  "occurredAt": "2026-10-28T12:00:00.000Z",
+  "data": {
+    "workspace": { "id": "workspace-one" },
+    "payment": { "id": "public-payment-one", "ik": "invoice-one" },
+    "ledger": { "id": "public-ledger-one", "ik": "customer-ledger-one" },
+    "schema": { "key": "payments" },
+    "event": {
+      "occurredAt": "2026-10-28T11:59:00.000Z",
+      "reversedLedgerEntry": { "id": "public-entry-one" },
+      "reversingLedgerEntry": { "id": "public-entry-one" },
+      "newLedgerEntry": { "id": "public-entry-one" }
+    },
+    "paymentRoute": { "id": "public-payment-route-one", "ik": "payer-one" }
+  }
+}
