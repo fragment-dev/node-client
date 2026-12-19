@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Releases prior to `2.0.0` were published before this changelog was added and  
 are not documented here.
 
+## [2.7.0]
+
+### Added
+
+- `createPaymentRoute`, `getPaymentRoute`, `simulatePayment`,
+  `reconcilePayment` and `listPaymentMethodsByOwner`.
+- `getPaymentMethod` and `listPaymentMethodsByOwner` select `bankName` and
+  `last4` for bank account payment methods.
+- Webhook event types and validators for `payment_route.created`,
+  `payment_route.activated`, `payment_route.failed`, `payment.received`,
+  `payment.reconciled` and `payment.ach_payout_accepted`.
+- Exported enums `PaymentRouteStatus`, `SimulatePaymentStatus`,
+  `SchemaPaymentTypeOrigin`, `SchemaRouteTypeDirection`,
+  `SchemaRouteTypeInstrument`, `SchemaRouteTypeStatus` and
+  `SchemaDraftAuthorType`.
+
 ## [2.6.0]
 
 ### Added
