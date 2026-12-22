@@ -4505,56 +4505,40 @@ const validatePaymentSettledEvent: Validator = (function () {
       ];
       return false;
     }
-    if (
-      !(
-        typeof data.data.event.ledgerEntry === "object" &&
-        data.data.event.ledgerEntry &&
-        !Array.isArray(data.data.event.ledgerEntry)
+    const sub0 = (() => {
+      if (
+        !(
+          typeof data.data.event.ledgerEntry === "object" &&
+          data.data.event.ledgerEntry &&
+          !Array.isArray(data.data.event.ledgerEntry)
+        )
       )
-    ) {
+        return false;
+      if (
+        !(
+          "id" in data.data.event.ledgerEntry &&
+          hasOwn(data.data.event.ledgerEntry, "id")
+        )
+      )
+        return false;
+      if (!(typeof data.data.event.ledgerEntry.id === "string")) return false;
+      if (
+        data.data.event.ledgerEntry.id.length < 1 ||
+        stringLength(data.data.event.ledgerEntry.id) < 1
+      )
+        return false;
+      return true;
+    })();
+    const sub1 = (() => {
+      if (!(data.data.event.ledgerEntry === null)) return false;
+      return true;
+    })();
+    if (!(sub0 || sub1)) {
       validate.errors = [
         {
           keywordLocation:
-            "#/properties/data/properties/event/properties/ledgerEntry/type",
+            "#/properties/data/properties/event/properties/ledgerEntry/anyOf",
           instanceLocation: "#/data/event/ledgerEntry",
-        },
-      ];
-      return false;
-    }
-    if (
-      !(
-        "id" in data.data.event.ledgerEntry &&
-        hasOwn(data.data.event.ledgerEntry, "id")
-      )
-    ) {
-      validate.errors = [
-        {
-          keywordLocation:
-            "#/properties/data/properties/event/properties/ledgerEntry/required",
-          instanceLocation: "#/data/event/ledgerEntry/id",
-        },
-      ];
-      return false;
-    }
-    if (!(typeof data.data.event.ledgerEntry.id === "string")) {
-      validate.errors = [
-        {
-          keywordLocation:
-            "#/properties/data/properties/event/properties/ledgerEntry/properties/id/type",
-          instanceLocation: "#/data/event/ledgerEntry/id",
-        },
-      ];
-      return false;
-    }
-    if (
-      data.data.event.ledgerEntry.id.length < 1 ||
-      stringLength(data.data.event.ledgerEntry.id) < 1
-    ) {
-      validate.errors = [
-        {
-          keywordLocation:
-            "#/properties/data/properties/event/properties/ledgerEntry/properties/id/minLength",
-          instanceLocation: "#/data/event/ledgerEntry/id",
         },
       ];
       return false;

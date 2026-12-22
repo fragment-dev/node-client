@@ -506,6 +506,7 @@ export enum CurrencyCode {
   Cdf = 'CDF',
   Chf = 'CHF',
   Clp = 'CLP',
+  Cnh = 'CNH',
   Cny = 'CNY',
   Cop = 'COP',
   Crc = 'CRC',
@@ -2932,12 +2933,16 @@ export type Payment = {
   mode: PaymentMode;
   /** Parameters the Payment was created with. */
   parameters: Scalars['JSON']['output'];
+  /** The Payment Route this Payment arrived on. Null on a Payment that did not arrive on a Payment Route. */
+  paymentRoute?: Maybe<PaymentRoute>;
   /** The payment network this Payment moves money over. */
   rail: PaymentRail;
   /** The amount refunded from this Payment, in whole cents. */
   refundedAmount: Scalars['Int96']['output'];
   /** The Payment's refunds, newest first. */
   refunds: PaymentRefundsConnection;
+  /** The statement descriptor reported by the payment provider. Null when unavailable. */
+  statementDescriptor?: Maybe<Scalars['String']['output']>;
   /** The status of this Payment. */
   status: PaymentStatus;
   /** The set of tags attached to this Payment. Ledger Entries inherit these tags. */
@@ -2948,12 +2953,12 @@ export type Payment = {
   typeVersion: Scalars['Int']['output'];
 };
 
-/** The payment provider created the payout and holds the money for it. The payout can still fail until it settles. */
+/** The payment provider sent the payout to the bank. A `PaymentSettledEvent` follows at the same time. */
 export type PaymentAchPayoutAcceptedEvent = PaymentEvent & {
   __typename?: 'PaymentAchPayoutAcceptedEvent';
   /** The payout attempt. */
   attempt: PaymentAttempt;
-  /** The status of the attempt after this event. Always `processing`. */
+  /** The status of the attempt after this event. Always `succeeded`. */
   attemptStatus: PaymentAttemptStatus;
   /** The ID of this Payment event. */
   id: Scalars['ID']['output'];
@@ -3758,8 +3763,8 @@ export type PaymentSettledEvent = PaymentEvent & {
   __typename?: 'PaymentSettledEvent';
   /** The ID of this Payment event. */
   id: Scalars['ID']['output'];
-  /** The `settled` Ledger Entry, or for a received Payment, the Payment Route's `unreconciled` Ledger Entry. */
-  ledgerEntry: LedgerEntry;
+  /** The `settled` Ledger Entry, or for a received Payment, the Payment Route's `unreconciled` Ledger Entry. `null` for a payout whose Payment Type defines no `settled` entry. */
+  ledgerEntry?: Maybe<LedgerEntry>;
   /** When this event occurred. */
   occurredAt: Scalars['DateTime']['output'];
   /** The status of the Payment after this event: `settled` for a Payment you created, `unreconciled` for a received Payment. */
@@ -4181,14 +4186,14 @@ export type SceneEntryInput = {
 };
 
 export type SceneEventInput = {
-  /** A free-text explanation of this scenario step. */
+  /** A description of the step. Flow verification flags missing or blank descriptions. */
   description?: InputMaybe<Scalars['String']['input']>;
+  /** The external counterparty to a cash movement. Set only on ordinary entry events. Payment events inherit it from the simulated Payment. */
+  entity?: InputMaybe<Scalars['SafeString']['input']>;
   /** The simulated Ledger Entry. Required when eventType is `entry`. */
   entry?: InputMaybe<SceneEntryInput>;
   /** The type of the Scene Event. */
   eventType: SceneEventType;
-  /** EXPERIMENTAL: Funds-flow steps for this scenario step, in integer minor units or parameter references. */
-  flowTransition?: InputMaybe<SceneFlowTransitionInput>;
   /** The simulated Payment lifecycle transition. Required when eventType is `payment`. */
   payment?: InputMaybe<ScenePaymentEventInput>;
 };
@@ -4200,46 +4205,6 @@ export enum SceneEventType {
   /** One lifecycle transition of a simulated Payment. */
   Payment = 'payment'
 }
-
-/** EXPERIMENTAL: The currency of a flow step. */
-export type SceneFlowCurrencyInput = {
-  code: CurrencyCode;
-  customCurrencyId?: InputMaybe<Scalars['SafeString']['input']>;
-};
-
-/** EXPERIMENTAL: An entity, or one named account inside an entity. */
-export type SceneFlowEndpointInput = {
-  /** A named flow account. Required at both ends of a transfer within one entity; optional for transfers between entities. */
-  account?: InputMaybe<Scalars['SafeString']['input']>;
-  /** The entity key. */
-  entity: Scalars['SafeString']['input'];
-};
-
-/** EXPERIMENTAL: A transfer between entities or accounts within one entity. */
-export type SceneFlowStepInput = {
-  /** Nonnegative integer minor units or a scenario parameter reference. */
-  amount: Scalars['String']['input'];
-  /** The currency of the displayed amounts. */
-  currency: SceneFlowCurrencyInput;
-  /** The source of a transfer. */
-  from: SceneFlowEndpointInput;
-  /** The destination of a transfer. */
-  to: SceneFlowEndpointInput;
-  /** The kind of step. */
-  type: SceneFlowStepKind;
-};
-
-/** EXPERIMENTAL: The kind of a flow step. */
-export enum SceneFlowStepKind {
-  /** Moves funds between entities or accounts within one entity. */
-  Transfer = 'transfer'
-}
-
-/** EXPERIMENTAL: Display-only funds movement for a scenario step. */
-export type SceneFlowTransitionInput = {
-  /** The flow steps, applied in order. */
-  steps: Array<SceneFlowStepInput>;
-};
 
 export type SceneInput = {
   /** The ordered simulated events that make up the Scene. */
@@ -4267,6 +4232,8 @@ export type ScenePaymentEventInput = {
  * parameters.
  */
 export type ScenePaymentInput = {
+  /** The external counterparty for all cash movements of this simulated Payment. */
+  entity?: InputMaybe<Scalars['SafeString']['input']>;
   /** The Idempotency Key of the simulated Payment. Unique within the Scene. */
   ik: Scalars['SafeString']['input'];
   /** Any parameters to be used as inputs to this simulated Payment. */
@@ -4433,32 +4400,28 @@ export type SchemaExternalAccountMatchInput = {
   linkType?: InputMaybe<LinkType>;
 };
 
-/** EXPERIMENTAL: An existing account displayed under an entity. */
+/** EXPERIMENTAL: An exact cash account path. List each account that receives postings separately. */
 export type SchemaFlowAccountInput = {
   /** The account path, with instance values or scenario parameter placeholders for templates. */
   path: Scalars['ParameterizedString']['input'];
 };
 
-/** EXPERIMENTAL: An entity role, instantiated by scenario parameters. */
+/** EXPERIMENTAL: An external party in the flow. */
 export type SchemaFlowEntityInput = {
-  /** The account paths to display for this entity. */
-  accounts?: InputMaybe<Array<SchemaFlowAccountInput>>;
-  /** The scenario parameter identifying an instance, such as user_id for Alice. */
-  identityParameter?: InputMaybe<Scalars['SafeString']['input']>;
-  /** A stable key for the entity role. */
+  /** A stable key for the party. */
   key: Scalars['SafeString']['input'];
-  /** The display name of the role or static entity. */
+  /** The display name of the party. */
   name: Scalars['String']['input'];
-  /** Relationship to the ledger owner: senders appear left, receivers right. Required for every entity except the ledger entity. */
-  relationship?: InputMaybe<SchemaFlowRelationship>;
+  /** Senders appear on the left and receivers on the right. Cash movement determines arrow direction. */
+  relationship: SchemaFlowRelationship;
 };
 
-/** EXPERIMENTAL: Entities in a schema flow. */
+/** EXPERIMENTAL: Cash accounts and parties in the schema flow. */
 export type SchemaFlowInput = {
-  /** The entity roles and their associated accounts. */
+  /** The accounts used to calculate cash movement. */
+  cashAccounts: Array<SchemaFlowAccountInput>;
+  /** External parties around the Schema. */
   entities: Array<SchemaFlowEntityInput>;
-  /** EXPERIMENTAL: The entity whose ledger contains the chart of accounts. */
-  ledgerEntity?: InputMaybe<Scalars['SafeString']['input']>;
 };
 
 /** EXPERIMENTAL: An entity relationship to the ledger owner. */
@@ -4473,7 +4436,7 @@ export type SchemaInput = {
   chartOfAccounts: ChartOfAccountsInput;
   /** The consistency configuration for this Schema. */
   consistencyConfig?: InputMaybe<SchemaConsistencyConfigInput>;
-  /** EXPERIMENTAL: Entities and account relationships for the optional schema flow. */
+  /** EXPERIMENTAL: Cash accounts and external parties for the optional schema flow. */
   flow?: InputMaybe<SchemaFlowInput>;
   /** Any groups associated with this Schema. */
   groups?: InputMaybe<Array<GroupInput>>;

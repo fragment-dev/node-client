@@ -227,7 +227,7 @@ export interface PaymentSettledEvent {
             occurredAt: string;
             ledgerEntry: {
                 id: string;
-            };
+            } | null;
         };
     };
 }
