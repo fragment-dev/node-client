@@ -8,6 +8,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 Releases prior to `2.0.0` were published before this changelog was added and  
 are not documented here.
 
+## [2.8.0]
+
+### Added
+
+- `getPayment` and `listPayments` select `statementDescriptor` and
+  `paymentRoute`.
+- `CurrencyCode.Cnh`.
+
+### Changed
+
+- The `payment.settled` webhook event type and validator accept a `null`
+  `ledgerEntry`.
+- The experimental schema flow input types catch up with the Fragment API as
+  of 2026-12-22.
+
+### Removed
+
+- The experimental input types `SceneFlowCurrencyInput`,
+  `SceneFlowEndpointInput`, `SceneFlowStepInput` and
+  `SceneFlowTransitionInput`, and the enum `SceneFlowStepKind`. The Fragment
+  API stopped accepting them.
+
 ## [2.7.0]
 
 ### Added
