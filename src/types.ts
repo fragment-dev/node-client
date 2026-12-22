@@ -28,7 +28,6 @@ export {
   ReadBalanceConsistencyMode,
   ReadBalancesConsistencyMode,
   SceneEventType,
-  SceneFlowStepKind,
   SchemaConsistencyMode,
   SchemaDraftAuthorType,
   SchemaFlowRelationship,

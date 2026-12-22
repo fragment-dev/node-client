@@ -42,6 +42,7 @@ export var CurrencyCode;
     CurrencyCode["Cdf"] = "CDF";
     CurrencyCode["Chf"] = "CHF";
     CurrencyCode["Clp"] = "CLP";
+    CurrencyCode["Cnh"] = "CNH";
     CurrencyCode["Cny"] = "CNY";
     CurrencyCode["Cop"] = "COP";
     CurrencyCode["Crc"] = "CRC";
@@ -404,12 +405,6 @@ export var SceneEventType;
     /** One lifecycle transition of a simulated Payment. */
     SceneEventType["Payment"] = "payment";
 })(SceneEventType || (SceneEventType = {}));
-/** EXPERIMENTAL: The kind of a flow step. */
-export var SceneFlowStepKind;
-(function (SceneFlowStepKind) {
-    /** Moves funds between entities or accounts within one entity. */
-    SceneFlowStepKind["Transfer"] = "transfer";
-})(SceneFlowStepKind || (SceneFlowStepKind = {}));
 /**
  * The consistency modes available for entities created within this Schema.
  *
@@ -2149,6 +2144,17 @@ export const GetPaymentDocument = gql `
           created
         }
       }
+      statementDescriptor
+      paymentRoute {
+        id
+        ik
+        type
+        typeVersion
+        tags {
+          key
+          value
+        }
+      }
     }
   }
 `;
@@ -2182,6 +2188,17 @@ export const ListPaymentsDocument = gql `
               amount
               status
               created
+            }
+          }
+          statementDescriptor
+          paymentRoute {
+            id
+            ik
+            type
+            typeVersion
+            tags {
+              key
+              value
             }
           }
         }

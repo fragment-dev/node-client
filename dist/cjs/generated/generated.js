@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CreateLedgerDocument = exports.DeleteSchemaDocument = exports.StoreSchemaDocument = exports.UnitEnv = exports.TxType = exports.StripeEnv = exports.SimulatePaymentStatus = exports.SchemaSystemLineKind = exports.SchemaRouteTypeStatus = exports.SchemaRouteTypeInstrument = exports.SchemaRouteTypeDirection = exports.SchemaPaymentTypeStatus = exports.SchemaPaymentTypeRail = exports.SchemaPaymentTypeOrigin = exports.SchemaPaymentTypeDirection = exports.SchemaPaymentAccountingEventKey = exports.SchemaLedgerEntryStatus = exports.SchemaLedgerAccountStatus = exports.SchemaFlowRelationship = exports.SchemaDraftAuthorType = exports.SchemaConsistencyMode = exports.SceneFlowStepKind = exports.SceneEventType = exports.ReadBalancesConsistencyMode = exports.ReadBalanceConsistencyMode = exports.PostLinesAs = exports.PaymentStatus = exports.PaymentRouteStatus = exports.PaymentRefundStatus = exports.PaymentRail = exports.PaymentMode = exports.PaymentMethodSetupStatus = exports.PaymentDisputeStatus = exports.PaymentDisputeOutcome = exports.PaymentCurrencyCode = exports.PaymentAttemptStatus = exports.LinkType = exports.LedgerTypes = exports.LedgerMigrationStatus = exports.LedgerLinesConsistencyMode = exports.LedgerDataMigrationStatus = exports.LedgerAccountTypes = exports.LedgerAccountClearingStatus = exports.IncreaseEnv = exports.Granularity = exports.ExternalTxSource = exports.ExternalTransferType = exports.CurrencyMode = exports.CurrencyCode = exports.BalanceUpdateConsistencyMode = void 0;
-exports.ListWebhookSubscriptionsDocument = exports.CreateWebhookSubscriptionDocument = exports.ReconcilePaymentDocument = exports.SimulatePaymentDocument = exports.GetPaymentRouteDocument = exports.CreatePaymentRouteDocument = exports.GetPaymentMethodSetupDocument = exports.CreatePaymentMethodSetupDocument = exports.DeletePaymentMethodDocument = exports.GetPaymentMethodDocument = exports.ListPaymentMethodsByOwnerDocument = exports.ListPaymentMethodsDocument = exports.ListPaymentsDocument = exports.GetPaymentDocument = exports.RefundPaymentDocument = exports.RetryPaymentDocument = exports.CreatePaymentDocument = exports.CreateCustomCurrencyDocument = exports.GetEntriesToMigrateForLedgerAccountDataMigrationDocument = exports.GetAccountDataMigrationsDocument = exports.GetEntriesToMigrateForLedgerEntryDataMigrationDocument = exports.GetEntryDataMigrationsDocument = exports.ListLedgerEntryGroupBalancesDocument = exports.GetWorkspaceDocument = exports.ListLedgerEntriesDocument = exports.GetSchemaDocument = exports.GetLedgerAccountBalanceDocument = exports.GetLedgerAccountLinesDocument = exports.ListMultiCurrencyLedgerAccountBalancesDocument = exports.ListLedgerAccountBalancesDocument = exports.ListLedgerAccountsDocument = exports.GetLedgerEntryDocument = exports.GetLedgerDocument = exports.DeleteCustomTxsDocument = exports.SyncCustomTxsByLinkIkDocument = exports.SyncCustomAccountsByLinkIkDocument = exports.SyncCustomTxsDocument = exports.SyncCustomAccountsDocument = exports.CreateCustomLinkDocument = exports.UpdateLedgerDocument = exports.UpdateLedgerEntryDocument = exports.ReconcileTxRuntimeDocument = exports.ReconcileTxDocument = exports.AddLedgerEntryRuntimeDocument = exports.MigrateLedgerEntryDocument = exports.ReverseLedgerEntryDocument = exports.AddLedgerEntryDocument = exports.AddLedgerEntriesDocument = exports.InstantiateLedgerAccountDocument = exports.DeleteLedgerDocument = void 0;
-exports.getSdk = exports.DeleteWebhookSubscriptionDocument = void 0;
+exports.DeleteLedgerDocument = exports.CreateLedgerDocument = exports.DeleteSchemaDocument = exports.StoreSchemaDocument = exports.UnitEnv = exports.TxType = exports.StripeEnv = exports.SimulatePaymentStatus = exports.SchemaSystemLineKind = exports.SchemaRouteTypeStatus = exports.SchemaRouteTypeInstrument = exports.SchemaRouteTypeDirection = exports.SchemaPaymentTypeStatus = exports.SchemaPaymentTypeRail = exports.SchemaPaymentTypeOrigin = exports.SchemaPaymentTypeDirection = exports.SchemaPaymentAccountingEventKey = exports.SchemaLedgerEntryStatus = exports.SchemaLedgerAccountStatus = exports.SchemaFlowRelationship = exports.SchemaDraftAuthorType = exports.SchemaConsistencyMode = exports.SceneEventType = exports.ReadBalancesConsistencyMode = exports.ReadBalanceConsistencyMode = exports.PostLinesAs = exports.PaymentStatus = exports.PaymentRouteStatus = exports.PaymentRefundStatus = exports.PaymentRail = exports.PaymentMode = exports.PaymentMethodSetupStatus = exports.PaymentDisputeStatus = exports.PaymentDisputeOutcome = exports.PaymentCurrencyCode = exports.PaymentAttemptStatus = exports.LinkType = exports.LedgerTypes = exports.LedgerMigrationStatus = exports.LedgerLinesConsistencyMode = exports.LedgerDataMigrationStatus = exports.LedgerAccountTypes = exports.LedgerAccountClearingStatus = exports.IncreaseEnv = exports.Granularity = exports.ExternalTxSource = exports.ExternalTransferType = exports.CurrencyMode = exports.CurrencyCode = exports.BalanceUpdateConsistencyMode = void 0;
+exports.DeleteWebhookSubscriptionDocument = exports.ListWebhookSubscriptionsDocument = exports.CreateWebhookSubscriptionDocument = exports.ReconcilePaymentDocument = exports.SimulatePaymentDocument = exports.GetPaymentRouteDocument = exports.CreatePaymentRouteDocument = exports.GetPaymentMethodSetupDocument = exports.CreatePaymentMethodSetupDocument = exports.DeletePaymentMethodDocument = exports.GetPaymentMethodDocument = exports.ListPaymentMethodsByOwnerDocument = exports.ListPaymentMethodsDocument = exports.ListPaymentsDocument = exports.GetPaymentDocument = exports.RefundPaymentDocument = exports.RetryPaymentDocument = exports.CreatePaymentDocument = exports.CreateCustomCurrencyDocument = exports.GetEntriesToMigrateForLedgerAccountDataMigrationDocument = exports.GetAccountDataMigrationsDocument = exports.GetEntriesToMigrateForLedgerEntryDataMigrationDocument = exports.GetEntryDataMigrationsDocument = exports.ListLedgerEntryGroupBalancesDocument = exports.GetWorkspaceDocument = exports.ListLedgerEntriesDocument = exports.GetSchemaDocument = exports.GetLedgerAccountBalanceDocument = exports.GetLedgerAccountLinesDocument = exports.ListMultiCurrencyLedgerAccountBalancesDocument = exports.ListLedgerAccountBalancesDocument = exports.ListLedgerAccountsDocument = exports.GetLedgerEntryDocument = exports.GetLedgerDocument = exports.DeleteCustomTxsDocument = exports.SyncCustomTxsByLinkIkDocument = exports.SyncCustomAccountsByLinkIkDocument = exports.SyncCustomTxsDocument = exports.SyncCustomAccountsDocument = exports.CreateCustomLinkDocument = exports.UpdateLedgerDocument = exports.UpdateLedgerEntryDocument = exports.ReconcileTxRuntimeDocument = exports.ReconcileTxDocument = exports.AddLedgerEntryRuntimeDocument = exports.MigrateLedgerEntryDocument = exports.ReverseLedgerEntryDocument = exports.AddLedgerEntryDocument = exports.AddLedgerEntriesDocument = exports.InstantiateLedgerAccountDocument = void 0;
+exports.getSdk = void 0;
 const graphql_tag_1 = require("graphql-tag");
 /** Used to configure the write-consistency of a Ledger Account's balance. See [Configure consistency](https://fragment.dev/docs/configure-consistency). */
 var BalanceUpdateConsistencyMode;
@@ -47,6 +47,7 @@ var CurrencyCode;
     CurrencyCode["Cdf"] = "CDF";
     CurrencyCode["Chf"] = "CHF";
     CurrencyCode["Clp"] = "CLP";
+    CurrencyCode["Cnh"] = "CNH";
     CurrencyCode["Cny"] = "CNY";
     CurrencyCode["Cop"] = "COP";
     CurrencyCode["Crc"] = "CRC";
@@ -409,12 +410,6 @@ var SceneEventType;
     /** One lifecycle transition of a simulated Payment. */
     SceneEventType["Payment"] = "payment";
 })(SceneEventType || (exports.SceneEventType = SceneEventType = {}));
-/** EXPERIMENTAL: The kind of a flow step. */
-var SceneFlowStepKind;
-(function (SceneFlowStepKind) {
-    /** Moves funds between entities or accounts within one entity. */
-    SceneFlowStepKind["Transfer"] = "transfer";
-})(SceneFlowStepKind || (exports.SceneFlowStepKind = SceneFlowStepKind = {}));
 /**
  * The consistency modes available for entities created within this Schema.
  *
@@ -2154,6 +2149,17 @@ exports.GetPaymentDocument = (0, graphql_tag_1.gql) `
           created
         }
       }
+      statementDescriptor
+      paymentRoute {
+        id
+        ik
+        type
+        typeVersion
+        tags {
+          key
+          value
+        }
+      }
     }
   }
 `;
@@ -2187,6 +2193,17 @@ exports.ListPaymentsDocument = (0, graphql_tag_1.gql) `
               amount
               status
               created
+            }
+          }
+          statementDescriptor
+          paymentRoute {
+            id
+            ik
+            type
+            typeVersion
+            tags {
+              key
+              value
             }
           }
         }

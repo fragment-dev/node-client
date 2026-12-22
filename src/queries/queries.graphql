@@ -1527,6 +1527,17 @@ query getPayment($ik: SafeString!, $ledgerIk: SafeString!) {
         created
       }
     }
+    statementDescriptor
+    paymentRoute {
+      id
+      ik
+      type
+      typeVersion
+      tags {
+        key
+        value
+      }
+    }
   }
 }
 
@@ -1559,6 +1570,17 @@ query listPayments(
             amount
             status
             created
+          }
+        }
+        statementDescriptor
+        paymentRoute {
+          id
+          ik
+          type
+          typeVersion
+          tags {
+            key
+            value
           }
         }
       }
