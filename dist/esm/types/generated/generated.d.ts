@@ -3792,6 +3792,10 @@ export type SavedCardPaymentAttempt = PaymentAttempt & {
     /** The status of this Payment attempt. */
     status: PaymentAttemptStatus;
 };
+export type SceneChargebackInput = {
+    amount: Scalars["String"]["input"];
+    id: Scalars["String"]["input"];
+};
 /** A simulated Ledger Entry posted as a part of a Scene. */
 export type SceneEntryInput = {
     /** Any parameters to be used as inputs to this simulated Ledger Entry. */
@@ -3833,10 +3837,12 @@ export type SceneInput = {
  * part of a Scene.
  */
 export type ScenePaymentEventInput = {
+    chargebackId?: InputMaybe<Scalars["String"]["input"]>;
     /** The lifecycle transition this Scene Event posts. */
     event: SchemaPaymentAccountingEventKey;
     /** The Idempotency Key of the simulated Payment, as declared in scene.payments. */
     ik: Scalars["SafeString"]["input"];
+    refundIk?: InputMaybe<Scalars["String"]["input"]>;
 };
 /**
  * A simulated Payment declared by a Scene. Its lifecycle events
@@ -3844,16 +3850,23 @@ export type ScenePaymentEventInput = {
  * parameters.
  */
 export type ScenePaymentInput = {
+    chargebacks?: InputMaybe<Array<SceneChargebackInput>>;
     /** The external counterparty for all cash movements of this simulated Payment. */
     entity?: InputMaybe<Scalars["SafeString"]["input"]>;
     /** The Idempotency Key of the simulated Payment. Unique within the Scene. */
     ik: Scalars["SafeString"]["input"];
     /** Any parameters to be used as inputs to this simulated Payment. */
     parameters?: InputMaybe<Scalars["JSON"]["input"]>;
+    refunds?: InputMaybe<Array<SceneRefundInput>>;
     /** The type of the simulated Payment. Must match one of the types provided in schema.payments.types. */
     type: Scalars["SafeString"]["input"];
     /** The version of the Payment Type. */
     typeVersion?: InputMaybe<Scalars["Int"]["input"]>;
+};
+export type SceneRefundInput = {
+    amount?: InputMaybe<Scalars["String"]["input"]>;
+    ik: Scalars["String"]["input"];
+    parameters?: InputMaybe<Scalars["JSON"]["input"]>;
 };
 export type Schema = {
     __typename?: "Schema";
@@ -4236,12 +4249,18 @@ export type SchemaMatchInput = {
 };
 /** A lifecycle transition of a Payment. */
 export declare enum SchemaPaymentAccountingEventKey {
+    ChargebackCountered = "chargeback_countered",
+    ChargebackLost = "chargeback_lost",
+    ChargebackReversed = "chargeback_reversed",
+    ChargebackSettled = "chargeback_settled",
+    Failed = "failed",
     /** A payment attempt started. */
     Initiated = "initiated",
     /** An initiated refund failed. */
     RefundFailed = "refund_failed",
     /** A refund of the settled payment is initiated. */
     RefundInitiated = "refund_initiated",
+    Returned = "returned",
     /** The payment settled. */
     Settled = "settled"
 }
