@@ -463,12 +463,18 @@ var SchemaLedgerEntryStatus;
 /** A lifecycle transition of a Payment. */
 var SchemaPaymentAccountingEventKey;
 (function (SchemaPaymentAccountingEventKey) {
+    SchemaPaymentAccountingEventKey["ChargebackCountered"] = "chargeback_countered";
+    SchemaPaymentAccountingEventKey["ChargebackLost"] = "chargeback_lost";
+    SchemaPaymentAccountingEventKey["ChargebackReversed"] = "chargeback_reversed";
+    SchemaPaymentAccountingEventKey["ChargebackSettled"] = "chargeback_settled";
+    SchemaPaymentAccountingEventKey["Failed"] = "failed";
     /** A payment attempt started. */
     SchemaPaymentAccountingEventKey["Initiated"] = "initiated";
     /** An initiated refund failed. */
     SchemaPaymentAccountingEventKey["RefundFailed"] = "refund_failed";
     /** A refund of the settled payment is initiated. */
     SchemaPaymentAccountingEventKey["RefundInitiated"] = "refund_initiated";
+    SchemaPaymentAccountingEventKey["Returned"] = "returned";
     /** The payment settled. */
     SchemaPaymentAccountingEventKey["Settled"] = "settled";
 })(SchemaPaymentAccountingEventKey || (exports.SchemaPaymentAccountingEventKey = SchemaPaymentAccountingEventKey = {}));
